@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#F3F8F2">
+    <TextView android:id="@+id/toolbarTitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="18dp" android:text="EcoGreen"
+        android:textSize="22sp" android:textStyle="bold" android:textColor="#FFFFFF"
+        android:background="#237A45" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:padding="16dp"
+            android:orientation="vertical" />
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:background="#DDEFE0">
+        <Button android:id="@+id/homeTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Trang chủ" android:textAllCaps="false" />
+        <Button android:id="@+id/cartTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Giỏ hàng" android:textAllCaps="false" />
+        <Button android:id="@+id/ordersTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Đơn hàng" android:textAllCaps="false" />
+        <Button android:id="@+id/profileTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="Tài khoản" android:textAllCaps="false" />
+    </LinearLayout>
+</LinearLayout>
