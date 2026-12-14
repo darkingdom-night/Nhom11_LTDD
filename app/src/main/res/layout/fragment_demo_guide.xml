@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/eco_background"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="🌿 Kịch bản demo EcoGreen" android:textStyle="bold"
+            android:textColor="@color/eco_dark" android:textSize="24sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="7dp" android:text="Đồ án Android Kotlin + XML • Chạy offline trên một thiết bị"
+            android:textColor="@color/eco_muted" android:textSize="13sp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:background="@drawable/bg_card_outline"
+            android:orientation="vertical" android:padding="17dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="01   Khách hàng đặt nông sản" android:textStyle="bold"
+                android:textColor="@color/eco_green" android:textSize="17sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Chọn Khách hàng → tìm kiếm → xem chi tiết và nguồn gốc → thêm giỏ → nhập địa chỉ demo → đặt hàng."
+                android:textColor="@color/eco_dark" android:textSize="14sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="02   Kho xử lý đơn" android:textStyle="bold"
+                android:textColor="@color/eco_green" android:textSize="17sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Tài khoản → Đổi vai trò → Nhân viên kho → Bắt đầu chuẩn bị → Bàn giao."
+                android:textColor="@color/eco_dark" android:textSize="14sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="03   Giao hàng xác nhận" android:textStyle="bold"
+                android:textColor="@color/eco_green" android:textSize="17sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Đổi vai trò → Nhân viên giao hàng → Chọn đơn đang giao → Xác nhận đã giao."
+                android:textColor="@color/eco_dark" android:textSize="14sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:text="04   Quản trị và nhà cung cấp" android:textStyle="bold"
+                android:textColor="@color/eco_green" android:textSize="17sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="Đổi vai trò → Quản trị viên để xem thống kê; Nhà cung cấp để kiểm tra và sửa tồn kho mẫu."
+                android:textColor="@color/eco_dark" android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="15dp" android:background="@drawable/bg_soft_green"
+            android:padding="14dp"
+            android:text="LƯU Ý: Vai trò, đơn hàng, truy xuất nguồn gốc và COD chỉ là mô phỏng. Không có đăng nhập bảo mật, cổng thanh toán, đồng bộ SQL hoặc giao hàng thật. Hãy sử dụng thông tin người nhận giả lập."
+            android:textColor="@color/eco_dark" android:textSize="13sp" />
+
+        <Button android:id="@+id/startDemoButton"
+            android:layout_width="match_parent" android:layout_height="52dp"
+            android:layout_marginTop="18dp" android:text="Bắt đầu với vai trò Khách hàng"
+            android:textAllCaps="false" android:textColor="@color/eco_white"
+            android:backgroundTint="@color/eco_green" />
+        <Button android:id="@+id/openOrdersButton"
+            android:layout_width="match_parent" android:layout_height="52dp"
+            android:layout_marginTop="8dp" android:text="Xem đơn hàng đã lưu"
+            android:textAllCaps="false" />
+        <Button android:id="@+id/backProfileButton"
+            android:layout_width="match_parent" android:layout_height="52dp"
+            android:layout_marginTop="8dp" android:text="Về tài khoản"
+            android:textAllCaps="false" />
+        <TextView android:id="@+id/versionText"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:gravity="center"
+            android:textColor="@color/eco_muted" android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

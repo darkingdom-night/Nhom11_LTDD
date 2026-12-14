@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.example.ecogreen.MainActivity
+import com.example.ecogreen.model.DemoCartPolicy
 import com.example.ecogreen.R
 import com.example.ecogreen.databinding.FragmentProductDetailBinding
 import java.text.NumberFormat
@@ -24,6 +25,8 @@ class ProductDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
+        quantity = (state?.getInt("selected_kg", 1) ?: 1)
+            .coerceIn(1, DemoCartPolicy.MAX_KG_PER_PRODUCT)
         val host = requireActivity() as MainActivity
         val id = requireArguments().getString(ARG_ID) ?: return
         val product = host.getProductById(id) ?: return
@@ -64,11 +67,16 @@ class ProductDetailFragment : Fragment() {
         binding.backButton.setOnClickListener { host.onDetailBack() }
         binding.favoriteButton.setOnClickListener { host.onDetailToggleFavorite(id); updateFavorite() }
         binding.decreaseButton.setOnClickListener { if (quantity > 1) { quantity--; updateQuantity() } }
-        binding.increaseButton.setOnClickListener { if (quantity < 99) { quantity++; updateQuantity() } }
+        binding.increaseButton.setOnClickListener { if (quantity < DemoCartPolicy.MAX_KG_PER_PRODUCT) { quantity++; updateQuantity() } }
         binding.addButton.setOnClickListener { host.onDetailAddToCart(id, quantity) }
         binding.openCartButton.setOnClickListener { host.onDetailOpenCart() }
         binding.traceButton.setOnClickListener { host.onDetailTrace(id) }
         binding.reviewsButton.setOnClickListener { host.onDetailReviews(id) }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("selected_kg", quantity)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onDestroyView() {

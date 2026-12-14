@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.ecogreen.MainActivity
 import com.example.ecogreen.databinding.FragmentCheckoutBinding
 import java.text.NumberFormat
@@ -51,7 +52,18 @@ class CheckoutFragment : Fragment() {
                 binding.addressInput.error = "Vui lòng nhập địa chỉ nhận hàng"
                 valid = false
             }
-            if (valid) host.submitLocalOrder(name, phone, address, note)
+            if (valid) {
+                // Confirm before writing an order to local storage or reserving demo inventory.
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Xác nhận đơn hàng")
+                    .setMessage("Người nhận: $name\nĐiện thoại: $phone\nĐịa chỉ: $address\nTổng tiền mô phỏng: ${binding.orderTotal.text}\n\nĐây là đơn demo offline, không thanh toán thật.")
+                    .setNegativeButton("Kiểm tra lại", null)
+                    .setPositiveButton("Xác nhận đặt hàng") { _, _ ->
+                        host.submitLocalOrder(name, phone, address, note)
+                    }
+                    .setCancelable(false)
+                    .show()
+            }
         }
     }
 

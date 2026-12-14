@@ -3,11 +3,14 @@ package com.example.ecogreen
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Build
 import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.view.View
 import com.example.ecogreen.model.Product
 import com.example.ecogreen.model.CartLine
@@ -16,7 +19,9 @@ import com.example.ecogreen.model.LocalOrderLine
 import com.example.ecogreen.model.DemoRole
 import com.example.ecogreen.model.DemoPolicy
 import com.example.ecogreen.model.DemoSession
+import com.example.ecogreen.model.DemoCartPolicy
 import com.example.ecogreen.ui.auth.DemoLoginFragment
+import com.example.ecogreen.ui.guide.DemoGuideFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.ecogreen.ui.orders.OrdersFragment
 import com.example.ecogreen.ui.orders.OrderDetailFragment
@@ -50,6 +55,13 @@ class MainActivity : AppCompatActivity() {
     private val cart = mutableMapOf<String, Int>()
     private val favorites = mutableSetOf<String>()
     private var current = "login"
+    private companion object {
+        const val KEY_SCREEN = "screen"
+        const val KEY_PRODUCT = "product"
+        const val KEY_QUERY = "query"
+        const val KEY_MANAGE_RETURN = "manage_return"
+        const val KEY_SUPPLIER_RETURN = "supplier_return"
+    }
     private var demoSession: DemoSession? = null
     private var chosen = "CT01"
     private var lastQuery = ""
@@ -62,6 +74,16 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Android 15+ enforces edge-to-edge. Avoid drawing toolbar under the status bar
+        // and bottom tabs behind the gesture-navigation area on the emulator.
+        if (Build.VERSION.SDK_INT >= 35) {
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                insets
+            }
+            ViewCompat.requestApplyInsets(binding.root)
+        }
         restore()
         restoreDemoSession()
         catalogModel.setFavoriteIds(favorites)
@@ -69,7 +91,35 @@ class MainActivity : AppCompatActivity() {
         binding.cartTab.setOnClickListener { showCart() }
         binding.ordersTab.setOnClickListener { showOrders() }
         binding.profileTab.setOnClickListener { showProfile() }
-        if (demoSession == null) showDemoLogin() else showRoleLanding()
+        if (savedInstanceState == null) {
+            if (demoSession == null) showDemoLogin() else showRoleLanding()
+        } else {
+            // Android tự khôi phục Fragment; không thay thế màn hình khi xoay thiết bị.
+            current = savedInstanceState.getString(KEY_SCREEN, "home") ?: "home"
+            chosen = savedInstanceState.getString(KEY_PRODUCT, "CT01") ?: "CT01"
+            lastQuery = savedInstanceState.getString(KEY_QUERY, "") ?: ""
+            manageReturnTo = savedInstanceState.getString(KEY_MANAGE_RETURN, "profile") ?: "profile"
+            supplierReturnTo = savedInstanceState.getString(KEY_SUPPLIER_RETURN, "roles") ?: "roles"
+            val restored = supportFragmentManager.findFragmentById(R.id.catalogContainer)
+            when {
+                demoSession == null -> showDemoLogin()
+                current == "reviews" -> showReviews(chosen) // giao diện cũ được tạo bằng Kotlin
+                restored != null -> {
+                    if (current == "favorites" && catalogModel.onlyFavorites.value != true) {
+                        catalogModel.showCatalog("", "Tất cả", true)
+                    } else if (current == "home" && catalogModel.onlyFavorites.value == true) {
+                        catalogModel.showCatalog(lastQuery)
+                    }
+                    binding.legacyScroll.visibility = View.GONE
+                    binding.catalogContainer.visibility = View.VISIBLE
+                    binding.bottomNavigation.visibility = if (current == "login") View.GONE else View.VISIBLE
+                    binding.toolbarTitle.text = titleFor(current)
+                    updateCartTab()
+                    highlightNav()
+                }
+                else -> showRoleLanding()
+            }
+        }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (current) {
@@ -81,6 +131,7 @@ class MainActivity : AppCompatActivity() {
                     "checkout" -> showCart()
                     "order_detail" -> showOrders()
                     "reviews" -> showDetail(chosen)
+                    "guide" -> showProfile()
                     "roles" -> showProfile()
                     "supplier" -> onOperatorBack()
                     "admin", "warehouse", "delivery" -> showRoles()
@@ -90,6 +141,36 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(KEY_SCREEN, current)
+        outState.putString(KEY_PRODUCT, chosen)
+        outState.putString(KEY_QUERY, lastQuery)
+        outState.putString(KEY_MANAGE_RETURN, manageReturnTo)
+        outState.putString(KEY_SUPPLIER_RETURN, supplierReturnTo)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun titleFor(page: String): String = when (page) {
+        "home" -> "EcoGreen"
+        "favorites" -> "Sản phẩm yêu thích"
+        "detail" -> "Chi tiết nông sản"
+        "trace" -> "Truy xuất nguồn gốc"
+        "cart" -> "Giỏ hàng"
+        "checkout" -> "Đặt hàng"
+        "orders" -> "Đơn hàng của tôi"
+        "order_detail" -> "Chi tiết đơn hàng"
+        "profile" -> "Tài khoản"
+        "roles" -> "Trung tâm vận hành"
+        "supplier" -> "Nhà cung cấp"
+        "admin" -> "Quản trị viên"
+        "warehouse" -> "Nhân viên kho"
+        "delivery" -> "Giao hàng"
+        "manage" -> "Quản lý đơn"
+        "login" -> "Chọn vai trò demo"
+        "guide" -> "Hướng dẫn demo"
+        else -> "EcoGreen"
     }
 
     // Vùng Fragment mới cho trang mua sắm, chi tiết, giỏ hàng và thanh toán.
@@ -128,7 +209,7 @@ class MainActivity : AppCompatActivity() {
         val selected = when (current) {
             "cart", "checkout" -> binding.cartTab
             "orders", "order_detail" -> binding.ordersTab
-            "profile", "roles", "manage", "supplier", "admin", "warehouse", "delivery", "inventory" -> binding.profileTab
+            "profile", "roles", "manage", "supplier", "admin", "warehouse", "delivery", "inventory", "guide" -> binding.profileTab
             else -> binding.homeTab
         }
         listOf(binding.homeTab, binding.cartTab, binding.ordersTab, binding.profileTab).forEach { tab ->
@@ -306,9 +387,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun addCart(id: String, quantity: Int = 1) {
         if (product(id) == null || quantity <= 0) return
-        val remaining = stock(id) - (cart[id] ?: 0)
+        val remaining = DemoCartPolicy.remainingToAdd(stock(id), cart[id] ?: 0)
         if (remaining < quantity) {
-            notice("Không đủ hàng demo, còn ${remaining.coerceAtLeast(0)} kg có thể thêm")
+            notice("Chỉ có thể thêm $remaining kg nữa (giới hạn ${DemoCartPolicy.MAX_KG_PER_PRODUCT} kg/sản phẩm)")
             return
         }
         cart[id] = (cart[id] ?: 0) + quantity
@@ -338,7 +419,10 @@ class MainActivity : AppCompatActivity() {
     fun onCartChange(id: String, amount: Int) {
         val currentQty = cart[id] ?: return
         val next = currentQty + amount
-        if (next > stock(id)) { notice("Tồn kho demo chỉ còn ${stock(id)} kg"); return }
+        if (amount > 0 && !DemoCartPolicy.canAdd(stock(id), currentQty, amount)) {
+            notice("Không thể vượt tồn kho hoặc ${DemoCartPolicy.MAX_KG_PER_PRODUCT} kg/sản phẩm")
+            return
+        }
         if (next <= 0) cart.remove(id) else cart[id] = next
         saveCart()
         updateCartTab()
@@ -371,7 +455,9 @@ class MainActivity : AppCompatActivity() {
             notice("Vui lòng nhập đầy đủ thông tin nhận hàng hợp lệ")
             return
         }
-        val outOfStock = cart.entries.firstOrNull { (id, qty) -> qty > stock(id) }
+        val outOfStock = cart.entries.firstOrNull { (id, qty) ->
+            qty <= 0 || qty > stock(id) || qty > DemoCartPolicy.MAX_KG_PER_PRODUCT
+        }
         if (outOfStock != null) {
             notice("Tồn kho không đủ cho sản phẩm ${product(outOfStock.key)?.name ?: outOfStock.key}")
             showCart()
@@ -420,6 +506,16 @@ class MainActivity : AppCompatActivity() {
     fun onProfileFavorites() = showFavorites()
     fun onProfileOrders() = showOrders()
     fun onProfileRoles() = showRoles()
+    fun onProfileGuide() {
+        current = "guide"
+        openFragment("Hướng dẫn demo", DemoGuideFragment(), "guide")
+    }
+    fun onGuideGoShopping() {
+        if (demoSession?.role != DemoRole.CUSTOMER) changeDemoRole(DemoRole.CUSTOMER)
+        else showHome()
+    }
+    fun onGuideGoOrders() = showOrders()
+    fun onGuideBack() = showProfile()
     fun onProfileManageOrders() {
         if (DemoPolicy.canManageAllOrders(demoSession?.role)) showManageOrders()
         else notice("Chọn vai trò Quản trị viên để quản lý đơn demo")
@@ -501,8 +597,9 @@ class MainActivity : AppCompatActivity() {
         var count = 0
         order.items.forEach { line ->
             if (product(line.productId) != null && line.quantity > 0) {
-                val allowed = (stock(line.productId) - (cart[line.productId] ?: 0))
-                    .coerceAtLeast(0).coerceAtMost(line.quantity)
+                val allowed = DemoCartPolicy.remainingToAdd(
+                    stock(line.productId), cart[line.productId] ?: 0
+                ).coerceAtMost(line.quantity)
                 if (allowed > 0) {
                     cart[line.productId] = (cart[line.productId] ?: 0) + allowed
                     count += allowed
@@ -517,7 +614,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     // GIAI ĐOẠN 3: XEM ĐƠN, HỦY ĐƠN, MUA LẠI VÀ ĐÁNH GIÁ CỤC BỘ
-    private fun readOrders(): JSONArray = JSONArray(prefs.getString("orders", "[]") ?: "[]")
+    private fun readOrders(): JSONArray = runCatching {
+        JSONArray(prefs.getString("orders", "[]") ?: "[]")
+    }.getOrElse { JSONArray() }
 
     private fun showOrderDetail(index: Int) {
         if (getLocalOrder(index) == null) { showOrders(); return }
@@ -532,7 +631,9 @@ class MainActivity : AppCompatActivity() {
         screen("Đánh giá ${p.name}")
         content.addView(text("⭐ Đánh giá từ người dùng trên thiết bị này", true))
         content.addView(text("Đánh giá là dữ liệu minh họa cục bộ, không được xác minh mua hàng."))
-        val reviews = JSONArray(prefs.getString("reviews_$id", "[]") ?: "[]")
+        val reviews = runCatching {
+            JSONArray(prefs.getString("reviews_$id", "[]") ?: "[]")
+        }.getOrElse { JSONArray() }
         for (i in reviews.length() - 1 downTo 0) {
             val review = reviews.optJSONObject(i) ?: continue
             content.addView(text("${"★".repeat(review.optInt("stars", 5).coerceIn(1, 5))}  ${review.optString("name", "Khách hàng")}", true))
@@ -652,10 +753,25 @@ class MainActivity : AppCompatActivity() {
     }
     private fun saveFavorites() { prefs.edit().putString("favorites", JSONArray(favorites.toList()).toString()).apply() }
     private fun restore() {
-        val json = JSONObject(prefs.getString("cart", "{}") ?: "{}")
+        cart.clear()
+        favorites.clear()
+        val json = runCatching {
+            JSONObject(prefs.getString("cart", "{}") ?: "{}")
+        }.getOrElse { JSONObject() }
         val keys = json.keys()
-        while (keys.hasNext()) { val id = keys.next(); cart[id] = json.optInt(id) }
-        val fav = JSONArray(prefs.getString("favorites", "[]") ?: "[]")
-        for (i in 0 until fav.length()) favorites.add(fav.optString(i))
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val quantity = json.optInt(id, 0)
+            if (product(id) != null && quantity > 0) {
+                cart[id] = quantity.coerceAtMost(DemoCartPolicy.MAX_KG_PER_PRODUCT)
+            }
+        }
+        val fav = runCatching {
+            JSONArray(prefs.getString("favorites", "[]") ?: "[]")
+        }.getOrElse { JSONArray() }
+        for (i in 0 until fav.length()) {
+            val id = fav.optString(i)
+            if (product(id) != null) favorites.add(id)
+        }
     }
 }

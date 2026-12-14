@@ -89,6 +89,8 @@
                 android:text="📦   Đơn hàng của tôi   ›" />
             <Button android:id="@+id/rolesButton" style="@style/EcoProfileShortcut"
                 android:text="🌾   Trung tâm vận hành (demo)   ›" />
+            <Button android:id="@+id/demoGuideButton" style="@style/EcoProfileShortcut"
+                android:text="☑   Hướng dẫn demo cuối kỳ   ›" />
             <Button android:id="@+id/manageOrdersButton" style="@style/EcoProfileShortcut"
                 android:text="▤   Quản lý đơn hàng (demo)   ›" />
         </LinearLayout>

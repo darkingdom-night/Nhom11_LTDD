@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.example.ecogreen.MainActivity
+import com.example.ecogreen.model.DemoRole
 import com.example.ecogreen.R
 import com.example.ecogreen.databinding.FragmentOrderDetailBinding
 import com.example.ecogreen.databinding.ItemOrderLineBinding
@@ -70,7 +71,8 @@ class OrderDetailFragment : Fragment() {
             label.alpha = if (pos < progress) 1f else .75f
         }
         b.timelineHint.text = if (canceled) "Đơn đã hủy · quy trình dừng lại" else "Các bước được cập nhật thủ công trong bản demo"
-        b.cancelButton.visibility = if (order.status == "Đã tiếp nhận (mô phỏng)") View.VISIBLE else View.GONE
+        val isCustomer = host.getDemoSession()?.role == DemoRole.CUSTOMER
+        b.cancelButton.visibility = if (isCustomer && order.status == "Đã tiếp nhận (mô phỏng)") View.VISIBLE else View.GONE
         b.cancelButton.setOnClickListener {
             AlertDialog.Builder(requireContext())
                 .setTitle("Xác nhận hủy đơn")
@@ -79,8 +81,8 @@ class OrderDetailFragment : Fragment() {
                 .setPositiveButton("Hủy đơn") { _, _ -> host.onOrderCancel(index) }
                 .show()
         }
-        b.reorderButton.isEnabled = order.items.isNotEmpty()
-        b.reorderButton.alpha = if (order.items.isEmpty()) .5f else 1f
+        b.reorderButton.isEnabled = isCustomer && order.items.isNotEmpty()
+        b.reorderButton.alpha = if (b.reorderButton.isEnabled) 1f else .5f
         b.reorderButton.setOnClickListener { host.onOrderReorder(index) }
     }
 

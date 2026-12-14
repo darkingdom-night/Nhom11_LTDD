@@ -47,6 +47,7 @@ class ProfileFragment : Fragment() {
         b.favoritesButton.setOnClickListener { host.onProfileFavorites() }
         b.ordersButton.setOnClickListener { host.onProfileOrders() }
         b.rolesButton.setOnClickListener { host.onProfileRoles() }
+        b.demoGuideButton.setOnClickListener { host.onProfileGuide() }
         b.manageOrdersButton.setOnClickListener { host.onProfileManageOrders() }
     }
 
