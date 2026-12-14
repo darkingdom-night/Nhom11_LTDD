@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/eco_background" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="18dp" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Giỏ hàng của bạn" android:textSize="24sp" android:textStyle="bold"
+            android:textColor="@color/eco_dark" />
+        <TextView android:id="@+id/itemCount" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:textColor="@color/eco_muted" android:textSize="14sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:padding="16dp"
+            android:text="♧  Nông sản chọn lọc · Giao hàng mô phỏng trên cùng thiết bị"
+            android:textSize="13sp" android:textColor="@color/eco_dark"
+            android:background="@drawable/bg_tinted_card" />
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/cartRecycler"
+        android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp" android:clipToPadding="false" />
+    <LinearLayout android:id="@+id/emptyState" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:visibility="gone" android:gravity="center" android:padding="28dp"
+        android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:text="🛒" android:textSize="58sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:gravity="center"
+            android:text="Giỏ hàng đang trống" android:textColor="@color/eco_dark"
+            android:textSize="20sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center"
+            android:text="Thêm những nông sản tươi ngon để bắt đầu đơn hàng."
+            android:textColor="@color/eco_muted" android:textSize="14sp" />
+        <Button android:id="@+id/shopNowButton" android:layout_width="match_parent"
+            android:layout_height="54dp" android:layout_marginTop="20dp"
+            android:text="Khám phá nông sản" android:textAllCaps="false"
+            android:backgroundTint="@color/eco_green" android:textColor="@color/eco_white" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/cartSummary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="18dp"
+        android:background="@drawable/bg_nav" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="Tạm tính"
+                android:textSize="14sp" android:textColor="@color/eco_muted" />
+            <TextView android:id="@+id/subtotalText" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textStyle="bold"
+                android:textSize="17sp" android:textColor="@color/eco_dark" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="7dp" android:text="Chưa tính phí vận chuyển · Đặt hàng mô phỏng"
+            android:textSize="12sp" android:textColor="@color/eco_muted" />
+        <Button android:id="@+id/checkoutButton" android:layout_width="match_parent"
+            android:layout_height="54dp" android:layout_marginTop="10dp"
+            android:text="Tiếp tục đặt hàng" android:textAllCaps="false"
+            android:textStyle="bold" android:backgroundTint="@color/eco_green"
+            android:textColor="@color/eco_white" />
+    </LinearLayout>
+</LinearLayout>

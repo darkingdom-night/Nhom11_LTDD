@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/eco_background">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:padding="18dp" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:id="@+id/backButton" android:layout_width="48dp" android:layout_height="48dp"
+                    android:gravity="center" android:text="‹" android:textSize="34sp"
+                    android:textColor="@color/eco_dark" android:contentDescription="Quay lại" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="Chi tiết nông sản" android:textColor="@color/eco_dark"
+                    android:textStyle="bold" android:textSize="20sp" />
+                <TextView android:id="@+id/favoriteButton" android:layout_width="44dp" android:layout_height="44dp"
+                    android:text="♡" android:textSize="29sp" android:gravity="center"
+                    android:background="@drawable/bg_card_outline" android:textColor="@color/eco_green"
+                    android:contentDescription="Yêu thích sản phẩm" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="236dp"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_card_outline"
+                android:clipToOutline="true">
+                <ImageView android:id="@+id/productImage" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:scaleType="centerCrop"
+                    android:contentDescription="Ảnh nông sản minh họa" />
+                <TextView android:id="@+id/productEmoji" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:gravity="center"
+                    android:textSize="80sp" android:background="@drawable/bg_tinted_card" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_margin="12dp" android:padding="8dp" android:text="Ảnh minh họa"
+                    android:background="@drawable/bg_card_outline" android:textColor="@color/eco_muted"
+                    android:textSize="11sp" />
+            </FrameLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:text="♧  Nông sản từ nông trại EcoGreen"
+                android:textColor="@color/eco_green" android:textSize="13sp" />
+            <TextView android:id="@+id/productName" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textSize="26sp" android:textStyle="bold" android:textColor="@color/eco_dark" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:orientation="horizontal"
+                android:layout_marginTop="6dp">
+                <TextView android:id="@+id/productPrice" android:layout_width="0dp"
+                    android:layout_height="wrap_content" android:layout_weight="1"
+                    android:textColor="@color/eco_green" android:textSize="23sp" android:textStyle="bold" />
+                <TextView android:id="@+id/stockText" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:textColor="@color/eco_green"
+                    android:textSize="12sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="22dp" android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:text="Số lượng (kg)"
+                    android:textColor="@color/eco_muted" android:textSize="14sp" />
+                <TextView android:id="@+id/decreaseButton" android:layout_width="44dp" android:layout_height="44dp"
+                    android:text="−" android:textSize="24sp" android:gravity="center"
+                    android:background="@drawable/bg_card_outline" android:textColor="@color/eco_dark" />
+                <TextView android:id="@+id/quantityText" android:layout_width="50dp"
+                    android:layout_height="44dp" android:text="1" android:gravity="center"
+                    android:textStyle="bold" android:textSize="17sp" android:textColor="@color/eco_dark" />
+                <TextView android:id="@+id/increaseButton" android:layout_width="44dp"
+                    android:layout_height="44dp" android:text="+" android:textSize="24sp"
+                    android:gravity="center" android:background="@drawable/bg_card_outline"
+                    android:textColor="@color/eco_dark" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:padding="16dp"
+                android:background="@drawable/bg_card_outline" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Nguồn gốc &amp; truy xuất" android:textColor="@color/eco_dark"
+                    android:textStyle="bold" android:textSize="17sp" />
+                <TextView android:id="@+id/productOrigin" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                    android:textColor="@color/eco_dark" android:textSize="14sp" />
+                <TextView android:id="@+id/productCategory" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    android:textColor="@color/eco_ink" android:textSize="14sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="Thông tin mẫu phục vụ đồ án, không phải chứng nhận kiểm định."
+                    android:textSize="12sp" android:textColor="@color/eco_muted" />
+                <TextView android:id="@+id/traceButton" android:layout_width="match_parent"
+                    android:layout_height="44dp" android:layout_marginTop="12dp"
+                    android:gravity="center" android:text="Xem quy trình sản xuất  ›"
+                    android:textStyle="bold" android:textColor="@color/eco_green" />
+            </LinearLayout>
+            <TextView android:id="@+id/productDescription" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="16dp"
+                android:textSize="15sp" android:lineSpacingExtra="4dp"
+                android:textColor="@color/eco_muted" />
+            <TextView android:id="@+id/reviewsButton" android:layout_width="match_parent"
+                android:layout_height="52dp" android:layout_marginTop="12dp"
+                android:gravity="center" android:text="☆  Xem đánh giá sản phẩm  ›"
+                android:textColor="@color/eco_green" android:textStyle="bold"
+                android:background="@drawable/bg_card_outline" />
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="80dp"
+        android:padding="12dp" android:gravity="center_vertical"
+        android:orientation="horizontal" android:background="@drawable/bg_nav">
+        <TextView android:id="@+id/openCartButton" android:layout_width="58dp"
+            android:layout_height="54dp" android:gravity="center" android:text="🛒"
+            android:background="@drawable/bg_card_outline" android:textSize="24sp"
+            android:contentDescription="Xem giỏ hàng" />
+        <Button android:id="@+id/addButton" android:layout_width="0dp"
+            android:layout_height="54dp" android:layout_marginStart="12dp"
+            android:layout_weight="1" android:text="Thêm vào giỏ" android:textAllCaps="false"
+            android:textStyle="bold" android:backgroundTint="@color/eco_green"
+            android:textColor="@color/eco_white" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/eco_background">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp"
+                android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView android:id="@+id/backButton" android:layout_width="48dp"
+                    android:layout_height="48dp" android:text="‹" android:textSize="34sp"
+                    android:gravity="center" android:textColor="@color/eco_dark"
+                    android:contentDescription="Quay lại giỏ hàng" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:text="Thông tin nhận hàng"
+                    android:textSize="21sp" android:textColor="@color/eco_dark"
+                    android:textStyle="bold" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" android:text="Giao đến địa chỉ của bạn"
+                android:textSize="16sp" android:textStyle="bold" android:textColor="@color/eco_dark" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="5dp" android:layout_marginBottom="14dp"
+                android:text="Vui lòng kiểm tra thông tin trước khi xác nhận đơn hàng mô phỏng."
+                android:textColor="@color/eco_muted" android:textSize="13sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:padding="16dp" android:orientation="vertical"
+                android:background="@drawable/bg_card_outline">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Họ và tên người nhận *" android:textSize="14sp"
+                    android:textStyle="bold" android:textColor="@color/eco_dark" />
+                <EditText android:id="@+id/nameInput" android:layout_width="match_parent"
+                    android:layout_height="50dp" android:hint="Nguyễn Văn A"
+                    android:singleLine="true" android:inputType="textPersonName"
+                    android:textSize="15sp" android:textColor="@color/eco_dark" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:text="Số điện thoại *"
+                    android:textSize="14sp" android:textStyle="bold" android:textColor="@color/eco_dark" />
+                <EditText android:id="@+id/phoneInput" android:layout_width="match_parent"
+                    android:layout_height="50dp" android:hint="10–11 chữ số"
+                    android:singleLine="true" android:inputType="phone"
+                    android:textSize="15sp" android:textColor="@color/eco_dark" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:text="Địa chỉ giao hàng *"
+                    android:textSize="14sp" android:textStyle="bold" android:textColor="@color/eco_dark" />
+                <EditText android:id="@+id/addressInput" android:layout_width="match_parent"
+                    android:layout_height="50dp" android:hint="Số nhà, đường, phường, tỉnh/thành phố"
+                    android:singleLine="true" android:inputType="textPostalAddress"
+                    android:textSize="15sp" android:textColor="@color/eco_dark" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:text="Ghi chú cho đơn hàng"
+                    android:textSize="14sp" android:textStyle="bold" android:textColor="@color/eco_dark" />
+                <EditText android:id="@+id/noteInput" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="56dp"
+                    android:hint="Ví dụ: Giao buổi sáng" android:inputType="textCapSentences|textMultiLine"
+                    android:maxLines="3" android:gravity="top" android:textSize="15sp"
+                    android:textColor="@color/eco_dark" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:padding="16dp"
+                android:background="@drawable/bg_card_outline" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Phương thức thanh toán" android:textSize="16sp"
+                    android:textStyle="bold" android:textColor="@color/eco_dark" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:text="◉  Tiền mặt khi nhận hàng (COD)"
+                    android:textSize="15sp" android:textColor="@color/eco_green" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp" android:text="Chỉ mô phỏng đơn hàng, không xử lý giao dịch tài chính."
+                    android:textSize="12sp" android:textColor="@color/eco_muted" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:padding="16dp"
+                android:background="@drawable/bg_card_outline" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Tóm tắt đơn hàng" android:textSize="16sp"
+                    android:textStyle="bold" android:textColor="@color/eco_dark" />
+                <TextView android:id="@+id/itemsSummary" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                    android:lineSpacingExtra="5dp" android:textSize="14sp"
+                    android:textColor="@color/eco_ink" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:text="Phí giao hàng không tính trong bản demo."
+                    android:textColor="@color/eco_muted" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="14dp" android:orientation="vertical" android:background="@drawable/bg_nav">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="Tổng đơn hàng"
+                android:textColor="@color/eco_dark" android:textSize="16sp" />
+            <TextView android:id="@+id/orderTotal" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textStyle="bold"
+                android:textSize="20sp" android:textColor="@color/eco_green" />
+        </LinearLayout>
+        <Button android:id="@+id/confirmButton" android:layout_width="match_parent"
+            android:layout_height="54dp" android:layout_marginTop="10dp"
+            android:text="Xác nhận đặt hàng (mô phỏng)" android:textAllCaps="false"
+            android:textStyle="bold" android:backgroundTint="@color/eco_green"
+            android:textColor="@color/eco_white" />
+    </LinearLayout>
+</LinearLayout>

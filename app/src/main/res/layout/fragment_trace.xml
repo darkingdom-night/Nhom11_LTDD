@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:background="@color/eco_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/backButton" android:layout_width="48dp"
+                android:layout_height="48dp" android:text="‹" android:textSize="33sp"
+                android:gravity="center" android:textColor="@color/eco_dark"
+                android:clickable="true" android:focusable="true" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Truy xuất nguồn gốc"
+                android:textColor="@color/eco_dark" android:textStyle="bold" android:textSize="21sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/bg_card_outline"
+            android:padding="16dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <TextView android:id="@+id/productEmoji" android:layout_width="72dp"
+                android:layout_height="72dp" android:background="@drawable/bg_soft_green"
+                android:gravity="center" android:textSize="38sp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="14dp" android:orientation="vertical">
+                <TextView android:id="@+id/productName" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/eco_dark"
+                    android:textStyle="bold" android:textSize="17sp" />
+                <TextView android:id="@+id/productLocation" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:textColor="@color/eco_muted" android:textSize="12sp" />
+                <TextView android:id="@+id/lotCode" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="7dp"
+                    android:textColor="@color/eco_green" android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="@drawable/bg_card_outline"
+            android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="🌱  Hành trình nông sản" android:textSize="17sp"
+                android:textStyle="bold" android:textColor="@color/eco_dark" />
+            <TextView android:id="@+id/traceSummary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="@color/eco_muted"
+                android:layout_marginTop="7dp" android:textSize="12sp" />
+            <TextView style="@style/EcoTraceStep" android:text="🌾  1. Gieo trồng" />
+            <TextView style="@style/EcoTraceDescription"
+                android:text="Chuẩn bị đất, chọn giống và gieo trồng theo quy trình tham khảo." />
+            <TextView style="@style/EcoTraceStep" android:text="💧  2. Chăm sóc" />
+            <TextView style="@style/EcoTraceDescription"
+                android:text="Theo dõi tưới tiêu và sự phát triển của cây trồng (minh họa)." />
+            <TextView style="@style/EcoTraceStep" android:text="🧺  3. Thu hoạch và sơ chế" />
+            <TextView style="@style/EcoTraceDescription"
+                android:text="Thu hái, phân loại và sơ chế nông sản sau thu hoạch (minh họa)." />
+            <TextView style="@style/EcoTraceStep" android:text="📦  4. Đóng gói và vận chuyển" />
+            <TextView style="@style/EcoTraceDescription"
+                android:text="Đóng gói, bảo quản và chuẩn bị bàn giao vận chuyển (minh họa)." />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="@drawable/bg_soft_green"
+            android:orientation="vertical" android:padding="16dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Thông tin minh họa" android:textSize="14sp"
+                android:textStyle="bold" android:textColor="@color/eco_green" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textSize="12sp"
+                android:textColor="@color/eco_ink"
+                android:text="Mã lô và quy trình trên màn hình là dữ liệu demo. Không có chứng nhận VietGAP, QR xác thực, nhật ký hay chứng từ kiểm định thực tế." />
+        </LinearLayout>
+        <Button android:id="@+id/backDetailButton" android:layout_width="match_parent"
+            android:layout_height="52dp" android:layout_marginTop="18dp"
+            android:text="←  Về chi tiết sản phẩm" android:textAllCaps="false"
+            android:backgroundTint="@color/eco_green" android:textColor="@color/eco_white" />
+    </LinearLayout>
+</ScrollView>
