@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/eco_background" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Tổng quan quản trị" android:textSize="24sp" android:textStyle="bold"
+            android:textColor="@color/eco_dark" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:textColor="@color/eco_muted"
+            android:text="Báo cáo mô phỏng trên dữ liệu đã lưu tại thiết bị" android:textSize="13sp" />
+        <LinearLayout style="@style/EcoOpsCard" android:orientation="vertical">
+            <TextView style="@style/EcoOpsSub" android:text="DOANH THU ĐƠN ĐÃ GIAO (DEMO)" />
+            <TextView android:id="@+id/revenueValue" style="@style/EcoStatLarge" />
+            <TextView android:id="@+id/revenueNote" style="@style/EcoOpsSub" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:orientation="horizontal">
+            <LinearLayout style="@style/EcoStatsBox" android:layout_marginEnd="5dp">
+                <TextView style="@style/EcoOpsSub" android:text="Tổng đơn" />
+                <TextView android:id="@+id/allOrdersValue" style="@style/EcoStatLarge" />
+            </LinearLayout>
+            <LinearLayout style="@style/EcoStatsBox" android:layout_marginStart="5dp">
+                <TextView style="@style/EcoOpsSub" android:text="Đang xử lý" />
+                <TextView android:id="@+id/processingValue" style="@style/EcoStatLarge" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <LinearLayout style="@style/EcoStatsBox" android:layout_marginEnd="5dp">
+                <TextView style="@style/EcoOpsSub" android:text="Hoàn tất" />
+                <TextView android:id="@+id/deliveredValue" style="@style/EcoStatLarge" />
+            </LinearLayout>
+            <LinearLayout style="@style/EcoStatsBox" android:layout_marginStart="5dp">
+                <TextView style="@style/EcoOpsSub" android:text="Đã hủy" />
+                <TextView android:id="@+id/cancelledValue" style="@style/EcoStatLarge" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/productsValue" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="14dp"
+            android:background="@drawable/bg_soft_green" android:padding="14dp"
+            android:textSize="14sp" android:textColor="@color/eco_dark" />
+        <Button android:id="@+id/manageOrdersButton" android:layout_width="match_parent"
+            android:layout_height="52dp" android:layout_marginTop="20dp"
+            android:text="Quản lý tiến độ đơn hàng" android:textAllCaps="false"
+            android:textStyle="bold" android:backgroundTint="@color/eco_green" />
+        <Button android:id="@+id/supplierButton" android:layout_width="match_parent"
+            android:layout_height="50dp" android:text="Danh mục và tồn kho" android:textAllCaps="false"
+            android:textColor="@color/eco_green" android:backgroundTint="#E6F0E6" />
+        <Button android:id="@+id/backRolesButton" android:layout_width="match_parent"
+            android:layout_height="50dp" android:text="← Trung tâm vận hành"
+            android:textAllCaps="false" android:textColor="@color/eco_muted"
+            android:backgroundTint="@color/eco_background" />
+    </LinearLayout>
+</ScrollView>

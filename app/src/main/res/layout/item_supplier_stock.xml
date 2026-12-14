@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:padding="16dp"
+    android:background="@drawable/bg_card_outline" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/emoji" android:layout_width="48dp"
+            android:layout_height="48dp" android:textSize="30sp" android:gravity="center"
+            android:background="@drawable/bg_soft_green" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="12dp"
+            android:orientation="vertical">
+            <TextView android:id="@+id/productName" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textStyle="bold"
+                android:textColor="@color/eco_dark" android:textSize="16sp" />
+            <TextView android:id="@+id/productOrigin" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textColor="@color/eco_muted" android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/stockValue" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:textColor="@color/eco_green" android:textStyle="bold" android:textSize="16sp" />
+    <Button android:id="@+id/editStockButton" android:layout_width="match_parent"
+        android:layout_height="46dp" android:layout_marginTop="8dp"
+        android:text="Cập nhật tồn kho" android:textAllCaps="false"
+        android:textColor="@color/eco_white" android:backgroundTint="@color/eco_green" />
+</LinearLayout>

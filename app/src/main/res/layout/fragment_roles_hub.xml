@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/eco_background" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="18dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Trung tâm vận hành" android:textColor="@color/eco_dark"
+            android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Theo dõi quy trình nông sản: từ nhà cung cấp đến đơn hàng hoàn tất."
+            android:textColor="@color/eco_muted" android:textSize="14sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp" android:background="@drawable/bg_soft_green"
+            android:text="DEMO OFFLINE • Các vai trò chỉ mô phỏng trên một thiết bị, không có đăng nhập/phân quyền thật."
+            android:padding="14dp" android:textColor="@color/eco_green" android:textSize="12sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="22dp" android:text="Chọn vai trò để trải nghiệm"
+            android:textColor="@color/eco_dark" android:textSize="18sp" android:textStyle="bold" />
+        <LinearLayout android:id="@+id/supplierCard" style="@style/EcoOpsCard" android:orientation="vertical">
+            <TextView style="@style/EcoOpsTitle" android:text="🌱  Nhà cung cấp   ›" />
+            <TextView style="@style/EcoOpsSub" android:text="Kiểm tra danh mục nông sản, điều chỉnh tồn kho minh họa." />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/adminCard" style="@style/EcoOpsCard" android:orientation="vertical">
+            <TextView style="@style/EcoOpsTitle" android:text="▤  Quản trị viên   ›" />
+            <TextView style="@style/EcoOpsSub" android:text="Thống kê đơn, doanh thu giả lập và quản lý tiến độ." />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/warehouseCard" style="@style/EcoOpsCard" android:orientation="vertical">
+            <TextView style="@style/EcoOpsTitle" android:text="📦  Nhân viên kho   ›" />
+            <TextView style="@style/EcoOpsSub" android:text="Tiếp nhận, chuẩn bị và bàn giao đơn cho giao hàng." />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/deliveryCard" style="@style/EcoOpsCard" android:orientation="vertical">
+            <TextView style="@style/EcoOpsTitle" android:text="🚚  Nhân viên giao hàng   ›" />
+            <TextView style="@style/EcoOpsSub" android:text="Xem đơn đang giao và đánh dấu hoàn thành mô phỏng." />
+        </LinearLayout>
+        <TextView android:id="@+id/statusSummary" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:padding="14dp" android:background="@drawable/bg_soft_green"
+            android:textColor="@color/eco_dark" android:textSize="13sp" />
+        <Button android:id="@+id/backProfileButton" android:layout_width="match_parent"
+            android:layout_height="48dp" android:layout_marginTop="16dp"
+            android:text="← Quay về tài khoản" android:textAllCaps="false"
+            android:textColor="@color/eco_green" android:backgroundTint="#E6F0E6" />
+    </LinearLayout>
+</ScrollView>

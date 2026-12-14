@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/eco_background"
+    android:paddingHorizontal="16dp" android:paddingTop="16dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Nông sản của nhà cung cấp" android:textSize="22sp" android:textStyle="bold"
+        android:textColor="@color/eco_dark" />
+    <TextView android:id="@+id/summaryText" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="7dp"
+        android:textColor="@color/eco_muted" android:textSize="13sp" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:padding="12dp"
+        android:background="@drawable/bg_soft_green" android:textSize="12sp"
+        android:textColor="@color/eco_green"
+        android:text="Tồn kho là dữ liệu demo trên thiết bị, chưa tự động trừ khi khách đặt hàng." />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/stockRecycler"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:clipToPadding="false" android:paddingTop="16dp" android:paddingBottom="12dp" />
+    <Button android:id="@+id/backRolesButton" android:layout_width="match_parent"
+        android:layout_height="48dp" android:layout_marginBottom="12dp"
+        android:text="← Trung tâm vận hành" android:textAllCaps="false"
+        android:textColor="@color/eco_green" android:backgroundTint="#E6F0E6" />
+</LinearLayout>

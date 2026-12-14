@@ -17,6 +17,10 @@ import com.example.ecogreen.ui.orders.OrdersFragment
 import com.example.ecogreen.ui.orders.OrderDetailFragment
 import com.example.ecogreen.ui.profile.ProfileFragment
 import com.example.ecogreen.ui.trace.TraceFragment
+import com.example.ecogreen.ui.operations.RolesHubFragment
+import com.example.ecogreen.ui.operations.SupplierFragment
+import com.example.ecogreen.ui.operations.AdminDashboardFragment
+import com.example.ecogreen.ui.operations.OperationsFragment
 import com.example.ecogreen.ui.detail.ProductDetailFragment
 import com.example.ecogreen.ui.cart.CartFragment
 import com.example.ecogreen.ui.checkout.CheckoutFragment
@@ -43,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private var current = "home"
     private var chosen = "CT01"
     private var lastQuery = ""
+    private var manageReturnTo = "profile"
+    private var supplierReturnTo = "roles"
     private fun money(n: Int) = NumberFormat.getNumberInstance(Locale("vi", "VN")).format(n) + " đ"
     private val content get() = binding.content
 
@@ -64,7 +70,10 @@ class MainActivity : AppCompatActivity() {
                     "checkout" -> showCart()
                     "order_detail" -> showOrders()
                     "reviews" -> showDetail(chosen)
-                    "manage", "roles", "supplier", "admin", "warehouse", "delivery", "inventory" -> showProfile()
+                    "roles" -> showProfile()
+                    "supplier" -> onOperatorBack()
+                    "admin", "warehouse", "delivery" -> showRoles()
+                    "manage" -> onOperatorBack()
                     "detail", "cart", "orders", "profile", "favorites" -> showHome(lastQuery)
                     else -> { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
                 }
@@ -172,7 +181,10 @@ class MainActivity : AppCompatActivity() {
     fun onCatalogAdd(id: String) = addCart(id)
     fun onCatalogFavorites() = showFavorites()
     fun onCatalogProfile() = showProfile()
-    fun onCatalogSupplier() = showSupplier()
+    fun onCatalogSupplier() {
+        supplierReturnTo = "home"
+        showSupplier()
+    }
     fun onCatalogToggleFavorite(id: String) { toggleFavorite(id) }
 
     private fun toggleFavorite(id: String): Boolean {
@@ -408,44 +420,16 @@ class MainActivity : AppCompatActivity() {
         action("← Về sản phẩm") { showDetail(id) }
     }
 
-    // Vai trò quản lý chỉ mô phỏng quy trình trên cùng thiết bị, không có xác thực tài khoản.
+    // GIAI ĐOẠN 8: các màn hình vận hành dùng Fragment/XML + RecyclerView.
     private fun showManageOrders() {
+        manageReturnTo = if (current == "admin") "admin" else "profile"
         current = "manage"
-        screen("Quản lý đơn (demo)")
-        content.addView(text("Dành cho trình diễn quy trình xử lý đơn hàng", true))
-        content.addView(text("Không có phân quyền hay đồng bộ nhiều thiết bị."))
-        val orders = readOrders()
-        if (orders.length() == 0) content.addView(text("Chưa có đơn hàng để xử lý."))
-        for (i in orders.length() - 1 downTo 0) {
-            val order = orders.optJSONObject(i) ?: continue
-            content.addView(text("Đơn #${i + 1} · ${money(order.optInt("total"))}", true))
-            content.addView(text("${order.optString("name")} · ${order.optString("status")}"))
-            val status = order.optString("status")
-            val next = when (status) {
-                "Đã tiếp nhận (mô phỏng)" -> "Đang chuẩn bị (mô phỏng)"
-                "Đang chuẩn bị (mô phỏng)" -> "Đang giao (mô phỏng)"
-                "Đang giao (mô phỏng)" -> "Đã giao (mô phỏng)"
-                else -> null
-            }
-            if (next != null) action("Chuyển sang: $next") {
-                order.put("status", next)
-                prefs.edit().putString("orders", orders.toString()).apply()
-                showManageOrders()
-            }
-        }
-        action("← Về tài khoản") { showProfile() }
+        openFragment("Quản lý đơn", OperationsFragment.newInstance("manage"), "manage")
     }
 
-
-    // GIAI ĐOẠN 4: CÁC VAI TRÒ MÔ PHỎNG TRÊN CÙNG THIẾT BỊ
     private fun showRoles() {
-        current = "roles"; screen("Trung tâm vận hành")
-        content.addView(text("Các vai trò được mô phỏng để trình diễn, không có phân quyền thật.", true))
-        action("🧑‍🌾 Nhà cung cấp") { showSupplier() }
-        action("🛡️ Quản trị viên") { showAdmin() }
-        action("🏬 Nhân viên kho") { showWarehouse() }
-        action("🚚 Nhân viên giao hàng") { showDelivery() }
-        action("← Tài khoản") { showProfile() }
+        current = "roles"
+        openFragment("Trung tâm vận hành", RolesHubFragment(), "roles")
     }
 
     private fun stock(id: String): Int = prefs.getInt("stock_$id", 30)
@@ -453,130 +437,75 @@ class MainActivity : AppCompatActivity() {
         prefs.edit().putInt("stock_$id", quantity.coerceAtLeast(0)).apply()
     }
 
+    fun getSupplierProducts(): List<Product> = products
+    fun onRolesSupplier() {
+        supplierReturnTo = if (current == "admin") "admin" else "roles"
+        showSupplier()
+    }
+    fun onRolesAdmin() = showAdmin()
+    fun onRolesWarehouse() = showWarehouse()
+    fun onRolesDelivery() = showDelivery()
+    fun onRolesBack() = showProfile()
+
     private fun showSupplier() {
-        current = "supplier"; screen("Nhà cung cấp (demo)")
-        content.addView(text("Danh sách nông sản và tồn kho minh họa", true))
-        content.addView(text("Số lượng được lưu cục bộ, chưa đồng bộ với hệ thống bán hàng."))
-        for (p in products) {
-            content.addView(text("${p.emoji} ${p.name} · ${money(p.price)}/kg", true))
-            content.addView(text("Tồn kho: ${stock(p.id)} kg · ${p.origin}"))
-            action("Cập nhật tồn kho: ${p.name}") { showInventoryEditor(p.id) }
-        }
-        action("← Trung tâm vận hành") { showRoles() }
+        current = "supplier"
+        openFragment("Nhà cung cấp", SupplierFragment(), "supplier")
     }
 
-    private fun showInventoryEditor(id: String) {
-        val p = product(id) ?: return
-        current = "inventory"; screen("Tồn kho: ${p.name}")
-        content.addView(text("Số lượng hiện tại: ${stock(id)} kg", true))
-        val input = field("Số kg mới", stock(id).toString())
-        input.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-        action("Lưu số lượng") {
-            val quantity = input.text.toString().toIntOrNull()
-            if (quantity == null || quantity < 0 || quantity > 1000000) {
-                notice("Nhập số kg từ 0 đến 1.000.000")
-                return@action
-            }
-            setStock(id, quantity)
-            notice("Đã lưu tồn kho mô phỏng")
-            showSupplier()
+    fun onSupplierSaveStock(id: String, quantity: Int): Boolean {
+        if (product(id) == null || quantity !in 0..1_000_000) {
+            notice("Số lượng tồn kho không hợp lệ")
+            return false
         }
-        action("← Danh sách nông sản") { showSupplier() }
+        setStock(id, quantity)
+        notice("Đã lưu tồn kho demo")
+        return true
     }
 
     private fun showAdmin() {
-        current = "admin"; screen("Quản trị viên (demo)")
-        val orders = readOrders()
-        var revenue = 0
-        var completed = 0
-        var cancelled = 0
-        for (i in 0 until orders.length()) {
-            val o = orders.optJSONObject(i) ?: continue
-            when (o.optString("status")) {
-                "Đã giao (mô phỏng)" -> { completed++; revenue += o.optInt("total") }
-                "Đã hủy (mô phỏng)" -> cancelled++
-            }
-        }
-        content.addView(text("Tổng số đơn: ${orders.length()}", true))
-        content.addView(text("Đã giao: $completed · Đã hủy: $cancelled"))
-        content.addView(text("Doanh thu đơn đã giao (mô phỏng): ${money(revenue)}"))
-        content.addView(text("Sản phẩm đang quản lý: ${products.size}"))
-        action("Xem tất cả đơn hàng") { showManageOrders() }
-        action("Xem danh mục và tồn kho") { showSupplier() }
-        action("← Trung tâm vận hành") { showRoles() }
-    }
-
-    private fun updateOrderStatus(index: Int, expected: String, next: String, returnTo: () -> Unit) {
-        val orders = readOrders()
-        val order = orders.optJSONObject(index) ?: return
-        if (order.optString("status") != expected) {
-            notice("Trạng thái đơn đã thay đổi")
-            returnTo()
-            return
-        }
-        order.put("status", next)
-        prefs.edit().putString("orders", orders.toString()).apply()
-        notice("Đã cập nhật đơn #${index + 1}")
-        returnTo()
+        current = "admin"
+        openFragment("Quản trị viên", AdminDashboardFragment(), "admin")
     }
 
     private fun showWarehouse() {
-        current = "warehouse"; screen("Nhân viên kho (demo)")
-        content.addView(text("Xác nhận chuẩn bị và bàn giao đơn", true))
-        val orders = readOrders()
-        var found = false
-        for (i in orders.length() - 1 downTo 0) {
-            val o = orders.optJSONObject(i) ?: continue
-            val status = o.optString("status")
-            if (status != "Đã tiếp nhận (mô phỏng)" && status != "Đang chuẩn bị (mô phỏng)") continue
-            found = true
-            content.addView(text("Đơn #${i + 1} · ${money(o.optInt("total"))}", true))
-            content.addView(text("${o.optString("name")} · $status"))
-            val items = o.optJSONArray("items") ?: JSONArray()
-            for (j in 0 until items.length()) {
-                val item = items.optJSONObject(j) ?: continue
-                content.addView(text("• ${product(item.optString("id"))?.name ?: item.optString("id")} × ${item.optInt("quantity")} kg"))
-            }
-            if (status == "Đã tiếp nhận (mô phỏng)") {
-                action("Bắt đầu chuẩn bị đơn #${i + 1}") {
-                    updateOrderStatus(i, status, "Đang chuẩn bị (mô phỏng)") { showWarehouse() }
-                }
-            } else {
-                action("Bàn giao đơn #${i + 1} cho giao hàng") {
-                    updateOrderStatus(i, status, "Đang giao (mô phỏng)") { showWarehouse() }
-                }
-            }
-        }
-        if (!found) content.addView(text("Không có đơn đang chờ kho xử lý."))
-        action("← Trung tâm vận hành") { showRoles() }
+        current = "warehouse"
+        openFragment("Nhân viên kho", OperationsFragment.newInstance("warehouse"), "warehouse")
     }
 
     private fun showDelivery() {
-        current = "delivery"; screen("Giao hàng (demo)")
-        content.addView(text("Đơn đang vận chuyển", true))
-        content.addView(text("Đây là thao tác xác nhận mô phỏng, không có định vị hay giao hàng thật."))
-        val orders = readOrders()
-        var found = false
-        for (i in orders.length() - 1 downTo 0) {
-            val o = orders.optJSONObject(i) ?: continue
-            if (o.optString("status") != "Đang giao (mô phỏng)") continue
-            found = true
-            content.addView(text("Đơn #${i + 1} · ${money(o.optInt("total"))}", true))
-            content.addView(text("Người nhận: ${o.optString("name")}"))
-            content.addView(text("SĐT: ${o.optString("phone")}"))
-            content.addView(text("Địa chỉ: ${o.optString("address")}"))
-            action("Xác nhận đã giao đơn #${i + 1}") {
-                android.app.AlertDialog.Builder(this)
-                    .setTitle("Xác nhận giao hàng")
-                    .setMessage("Đánh dấu đơn #${i + 1} đã giao (mô phỏng)?")
-                    .setNegativeButton("Quay lại", null)
-                    .setPositiveButton("Xác nhận") { _, _ ->
-                        updateOrderStatus(i, "Đang giao (mô phỏng)", "Đã giao (mô phỏng)") { showDelivery() }
-                    }.show()
+        current = "delivery"
+        openFragment("Giao hàng", OperationsFragment.newInstance("delivery"), "delivery")
+    }
+
+    fun onOperatorBack() {
+        when (current) {
+            "manage" -> if (manageReturnTo == "admin") showAdmin() else showProfile()
+            "supplier" -> when (supplierReturnTo) {
+                "home" -> showHome(lastQuery)
+                "admin" -> showAdmin()
+                else -> showRoles()
             }
+            else -> showRoles()
         }
-        if (!found) content.addView(text("Chưa có đơn đang giao."))
-        action("← Trung tâm vận hành") { showRoles() }
+    }
+
+    /** Atomic-style validation for the demo workflow: never skip a step or resurrect cancelled orders. */
+    fun onOperatorUpdateStatus(index: Int, expected: String, next: String): Boolean {
+        val transitions = mapOf(
+            "Đã tiếp nhận (mô phỏng)" to "Đang chuẩn bị (mô phỏng)",
+            "Đang chuẩn bị (mô phỏng)" to "Đang giao (mô phỏng)",
+            "Đang giao (mô phỏng)" to "Đã giao (mô phỏng)"
+        )
+        val orders = readOrders()
+        val order = orders.optJSONObject(index)
+        if (order == null || order.optString("status") != expected || transitions[expected] != next) {
+            notice("Đơn hàng đã thay đổi hoặc không thể chuyển trạng thái")
+            return false
+        }
+        order.put("status", next)
+        prefs.edit().putString("orders", orders.toString()).apply()
+        notice("Đã cập nhật đơn #${index + 1} (demo)")
+        return true
     }
 
     private fun saveCart() {

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/eco_background"
+    android:paddingHorizontal="16dp" android:paddingTop="16dp">
+    <TextView android:id="@+id/pageTitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="@color/eco_dark"
+        android:textSize="22sp" android:textStyle="bold" />
+    <TextView android:id="@+id/pageDescription" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textColor="@color/eco_muted" android:textSize="13sp" />
+    <TextView android:id="@+id/orderCount" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="15dp"
+        android:background="@drawable/bg_soft_green" android:padding="12dp"
+        android:textColor="@color/eco_green" android:textSize="13sp" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/operationsRecycler"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:paddingTop="14dp" android:paddingBottom="12dp"
+        android:clipToPadding="false" />
+    <TextView android:id="@+id/emptyState" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:gravity="center"
+        android:visibility="gone" android:text="Không có đơn hàng cần xử lý lúc này."
+        android:textColor="@color/eco_muted" android:textSize="14sp" />
+    <Button android:id="@+id/backRolesButton" android:layout_width="match_parent"
+        android:layout_height="48dp" android:layout_marginBottom="12dp"
+        android:text="← Trung tâm vận hành" android:textAllCaps="false"
+        android:textColor="@color/eco_green" android:backgroundTint="#E6F0E6" />
+</LinearLayout>
