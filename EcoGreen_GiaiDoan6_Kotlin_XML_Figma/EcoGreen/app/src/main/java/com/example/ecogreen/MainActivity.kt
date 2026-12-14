@@ -10,6 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.viewModels
 import android.view.View
 import com.example.ecogreen.model.Product
+import com.example.ecogreen.model.CartLine
+import com.example.ecogreen.ui.detail.ProductDetailFragment
+import com.example.ecogreen.ui.cart.CartFragment
+import com.example.ecogreen.ui.checkout.CheckoutFragment
+import androidx.fragment.app.Fragment
 import com.example.ecogreen.model.SampleCatalog
 import com.example.ecogreen.ui.catalog.CatalogFragment
 import com.example.ecogreen.ui.catalog.CatalogViewModel
@@ -45,9 +50,6 @@ class MainActivity : AppCompatActivity() {
         binding.cartTab.setOnClickListener { showCart() }
         binding.ordersTab.setOnClickListener { showOrders() }
         binding.profileTab.setOnClickListener { showProfile() }
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.catalogContainer, CatalogFragment(), "catalog")
-            .commitNow()
         showHome()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -64,6 +66,22 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // Vùng Fragment mới cho trang mua sắm, chi tiết, giỏ hàng và thanh toán.
+    private fun openFragment(title: String, fragment: Fragment, tag: String) {
+        binding.toolbarTitle.text = title
+        binding.legacyScroll.visibility = View.GONE
+        binding.catalogContainer.visibility = View.VISIBLE
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.catalogContainer, fragment, tag)
+            .commit()
+        updateCartTab()
+    }
+
+    private fun updateCartTab() {
+        val totalQuantity = cart.values.sum()
+        binding.cartTab.text = if (totalQuantity == 0) "▣\nGiỏ hàng" else "▣\nGiỏ ($totalQuantity)"
+    }
+
     private fun screen(title: String) {
         binding.catalogContainer.visibility = View.GONE
         binding.legacyScroll.visibility = View.VISIBLE
@@ -73,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         binding.cartTab.setOnClickListener { showCart() }
         binding.ordersTab.setOnClickListener { showOrders() }
         binding.profileTab.setOnClickListener { showProfile() }
+        updateCartTab()
     }
 
     private fun text(s: String, big: Boolean = false): TextView = TextView(this).apply {
@@ -124,10 +143,8 @@ class MainActivity : AppCompatActivity() {
     private fun showHome(query: String = "", category: String = "Tất cả") {
         current = "home"
         lastQuery = query
-        binding.toolbarTitle.text = "EcoGreen"
-        binding.legacyScroll.visibility = View.GONE
-        binding.catalogContainer.visibility = View.VISIBLE
         catalogModel.showCatalog(query, category, false)
+        openFragment("EcoGreen", CatalogFragment(), "catalog")
     }
 
     fun onCatalogProductClick(id: String) = showDetail(id)
@@ -135,29 +152,30 @@ class MainActivity : AppCompatActivity() {
     fun onCatalogFavorites() = showFavorites()
     fun onCatalogProfile() = showProfile()
     fun onCatalogSupplier() = showSupplier()
-    fun onCatalogToggleFavorite(id: String) {
+    fun onCatalogToggleFavorite(id: String) { toggleFavorite(id) }
+
+    private fun toggleFavorite(id: String): Boolean {
         if (!favorites.add(id)) favorites.remove(id)
         saveFavorites()
         catalogModel.setFavoriteIds(favorites)
+        return id in favorites
     }
 
+    fun getProductById(id: String): Product? = product(id)
+    fun isFavorite(id: String): Boolean = id in favorites
+    fun getProductStock(id: String): Int = stock(id)
+    fun onDetailToggleFavorite(id: String): Boolean = toggleFavorite(id)
+    fun onDetailAddToCart(id: String, quantity: Int) = addCart(id, quantity)
+    fun onDetailTrace(id: String) { chosen = id; showTrace() }
+    fun onDetailReviews(id: String) = showReviews(id)
+    fun onDetailOpenCart() = showCart()
+    fun onDetailBack() = showHome(lastQuery)
+
     private fun showDetail(id: String) {
-        val p = product(id) ?: return
-        chosen = id; current = "detail"; screen("Chi tiết nông sản")
-        content.addView(text("${p.emoji}  ${p.name}", true))
-        content.addView(text("Giá bán: ${money(p.price)}/kg"))
-        content.addView(text("Danh mục: ${p.category}"))
-        content.addView(text("Xuất xứ: ${p.origin}"))
-        content.addView(text(p.description))
-        action(if (id in favorites) "♥ Bỏ yêu thích" else "♡ Thêm yêu thích") {
-            if (!favorites.add(id)) favorites.remove(id)
-            saveFavorites(); catalogModel.setFavoriteIds(favorites); showDetail(id)
-        }
-        action("🌱 Truy xuất nguồn gốc") { showTrace() }
-        action("+ Thêm 1 kg vào giỏ") { addCart(id) }
-        action("⭐ Xem / viết đánh giá (mô phỏng)") { showReviews(id) }
-        action("🛒 Xem giỏ hàng") { showCart() }
-        action("← Quay lại mua sắm") { showHome(lastQuery) }
+        if (product(id) == null) return
+        chosen = id
+        current = "detail"
+        openFragment("Chi tiết nông sản", ProductDetailFragment.newInstance(id), "detail")
     }
 
     private fun showTrace() {
@@ -176,60 +194,81 @@ class MainActivity : AppCompatActivity() {
 
     private fun showFavorites() {
         current = "favorites"
-        binding.toolbarTitle.text = "Sản phẩm yêu thích"
-        binding.legacyScroll.visibility = View.GONE
-        binding.catalogContainer.visibility = View.VISIBLE
         catalogModel.showCatalog("", "Tất cả", true)
+        openFragment("Sản phẩm yêu thích", CatalogFragment(), "favorites")
     }
 
-    private fun addCart(id: String) {
-        cart[id] = (cart[id] ?: 0) + 1
-        saveCart(); notice("Đã thêm vào giỏ hàng")
+    private fun addCart(id: String, quantity: Int = 1) {
+        if (product(id) == null || quantity <= 0) return
+        cart[id] = (cart[id] ?: 0) + quantity
+        saveCart()
+        updateCartTab()
+        notice("Đã thêm $quantity kg vào giỏ hàng")
     }
-    private fun cartTotal(): Int = cart.entries.sumOf { (id, count) -> (product(id)?.price ?: 0) * count }
+
+    data class Receiver(val name: String, val phone: String, val address: String)
+    fun savedReceiver(): Receiver = Receiver(
+        prefs.getString("buyer_name", "").orEmpty(),
+        prefs.getString("buyer_phone", "").orEmpty(),
+        prefs.getString("buyer_address", "").orEmpty()
+    )
+
+    fun getCartLines(): List<CartLine> = products.mapNotNull { p ->
+        val qty = cart[p.id] ?: 0
+        if (qty > 0) CartLine(p, qty) else null
+    }
+    fun getCartTotal(): Int = getCartLines().sumOf { it.product.price * it.quantity }
+
+    fun onCartChange(id: String, amount: Int) {
+        val currentQty = cart[id] ?: return
+        val next = currentQty + amount
+        if (next <= 0) cart.remove(id) else cart[id] = next
+        saveCart()
+        updateCartTab()
+    }
+    fun onCartRemove(id: String) {
+        cart.remove(id)
+        saveCart()
+        updateCartTab()
+    }
+    fun onCartShop() = showHome()
+    fun onCartCheckout() = showCheckout()
+    fun onCheckoutBack() = showCart()
+
     private fun showCart() {
-        current = "cart"; screen("🛒 Giỏ hàng")
-        if (cart.isEmpty()) { content.addView(text("Giỏ hàng đang trống.")); action("Mua sắm ngay") { showHome() }; return }
-        cart.toMap().forEach { (id, quantity) ->
-            val p = product(id) ?: return@forEach
-            content.addView(text("${p.emoji} ${p.name}", true))
-            content.addView(text("$quantity kg × ${money(p.price)} = ${money(quantity * p.price)}"))
-            action("− Bớt 1 kg") {
-                if (quantity <= 1) cart.remove(id) else cart[id] = quantity - 1
-                saveCart(); showCart()
-            }
-            action("+ Thêm 1 kg") { addCart(id); showCart() }
-        }
-        content.addView(text("Tạm tính: ${money(cartTotal())}", true))
-        action("Tiến hành đặt hàng") { showCheckout() }
+        current = "cart"
+        openFragment("Giỏ hàng", CartFragment(), "cart")
     }
 
     private fun showCheckout() {
         if (cart.isEmpty()) { showCart(); return }
-        current = "checkout"; screen("Thông tin nhận hàng")
-        content.addView(text("Đơn hàng: ${money(cartTotal())}", true))
-        val name = field("Họ và tên người nhận", prefs.getString("buyer_name", "") ?: "")
-        val phone = field("Số điện thoại", prefs.getString("buyer_phone", "") ?: "")
-        val address = field("Địa chỉ giao hàng", prefs.getString("buyer_address", "") ?: "")
-        val note = field("Ghi chú (không bắt buộc)")
-        content.addView(text("Phương thức thanh toán: Tiền mặt khi nhận hàng (mô phỏng)"))
-        action("Xác nhận đặt hàng") {
-            val n = name.text.toString().trim(); val ph = phone.text.toString().trim(); val ad = address.text.toString().trim()
-            if (n.isBlank() || !ph.matches(Regex("[0-9]{10,11}")) || ad.isBlank()) {
-                notice("Nhập tên, số điện thoại 10–11 số và địa chỉ.")
-                return@action
-            }
-            prefs.edit().putString("buyer_name", n).putString("buyer_phone", ph).putString("buyer_address", ad).apply()
-            val orders = JSONArray(prefs.getString("orders", "[]") ?: "[]")
-            val items = JSONArray()
-            cart.forEach { (id, quantity) -> items.put(JSONObject().put("id", id).put("quantity", quantity)) }
-            val order = JSONObject().put("time", SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date()))
-                .put("total", cartTotal()).put("status", "Đã tiếp nhận (mô phỏng)")
-                .put("name", n).put("phone", ph).put("address", ad).put("note", note.text.toString()).put("items", items)
-            orders.put(order)
-            prefs.edit().putString("orders", orders.toString()).apply()
-            cart.clear(); saveCart(); notice("Đặt hàng mô phỏng thành công!"); showOrders()
+        current = "checkout"
+        openFragment("Đặt hàng", CheckoutFragment(), "checkout")
+    }
+
+    // Vẫn giữ cấu trúc JSON/SharedPreferences từ giai đoạn 4 để không mất đơn cũ.
+    fun submitLocalOrder(name: String, phone: String, address: String, note: String) {
+        if (cart.isEmpty()) { notice("Giỏ hàng đang trống"); showCart(); return }
+        prefs.edit().putString("buyer_name", name)
+            .putString("buyer_phone", phone).putString("buyer_address", address).apply()
+        val orders = readOrders()
+        val items = JSONArray()
+        cart.forEach { (id, quantity) ->
+            items.put(JSONObject().put("id", id).put("quantity", quantity))
         }
+        val order = JSONObject()
+            .put("time", SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date()))
+            .put("total", getCartTotal())
+            .put("status", "Đã tiếp nhận (mô phỏng)")
+            .put("name", name).put("phone", phone)
+            .put("address", address).put("note", note).put("items", items)
+        orders.put(order)
+        prefs.edit().putString("orders", orders.toString()).apply()
+        cart.clear()
+        saveCart()
+        updateCartTab()
+        notice("Đặt hàng mô phỏng thành công!")
+        showOrders()
     }
 
     private fun showOrders() {
