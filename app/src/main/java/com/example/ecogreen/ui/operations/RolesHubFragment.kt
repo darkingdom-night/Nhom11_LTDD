@@ -22,9 +22,17 @@ class RolesHubFragment : Fragment() {
         super.onViewCreated(view, state)
         val host = requireActivity() as MainActivity
         val orders = host.getLocalOrders()
-        b.statusSummary.text = "${orders.size} đơn hàng demo • " +
-            "${orders.count { it.status == \"Đã tiếp nhận (mô phỏng)\" || it.status == \"Đang chuẩn bị (mô phỏng)\" }} đơn đang chờ kho • " +
-            "${orders.count { it.status == \"Đang giao (mô phỏng)\" }} đơn đang giao"
+        val session = host.getDemoSession()
+        b.activeRoleLabel.text = "Phiên demo: ${session?.displayName ?: "Khách"} • ${session?.role?.displayName ?: "Chưa chọn"}"
+        val waitingCount = orders.count { order ->
+            order.status == "Đã tiếp nhận (mô phỏng)" ||
+                order.status == "Đang chuẩn bị (mô phỏng)"
+        }
+        val shippingCount = orders.count { order ->
+            order.status == "Đang giao (mô phỏng)"
+        }
+        b.statusSummary.text =
+            "${orders.size} đơn hàng demo • $waitingCount đơn đang chờ kho • $shippingCount đơn đang giao"
         b.supplierCard.setOnClickListener { host.onRolesSupplier() }
         b.adminCard.setOnClickListener { host.onRolesAdmin() }
         b.warehouseCard.setOnClickListener { host.onRolesWarehouse() }

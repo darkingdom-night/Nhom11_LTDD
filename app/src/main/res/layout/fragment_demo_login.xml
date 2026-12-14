@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/eco_background" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="22dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="30dp" android:gravity="center" android:text="🌿"
+            android:textSize="64sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginTop="6dp"
+            android:text="Chào mừng đến EcoGreen" android:textColor="@color/eco_dark"
+            android:textSize="25sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:layout_marginTop="8dp"
+            android:text="Nông sản tươi sạch từ nông trại đến bàn ăn"
+            android:textColor="@color/eco_muted" android:textSize="14sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="30dp" android:background="@drawable/bg_card_outline"
+            android:orientation="vertical" android:padding="20dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Bắt đầu phiên trải nghiệm" android:textColor="@color/eco_dark"
+                android:textSize="20sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="7dp" android:text="Nhập tên hiển thị và chọn vai trò demo. Không cần tài khoản hoặc mật khẩu."
+                android:textColor="@color/eco_muted" android:textSize="13sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:text="Tên hiển thị" android:textStyle="bold"
+                android:textColor="@color/eco_ink" android:textSize="13sp" />
+            <EditText android:id="@+id/nameInput" style="@style/EcoProfileInput"
+                android:layout_marginTop="4dp" android:hint="Ví dụ: Người dùng EcoGreen"
+                android:inputType="textPersonName" android:maxLength="60" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" android:text="Vai trò trải nghiệm" android:textStyle="bold"
+                android:textColor="@color/eco_ink" android:textSize="13sp" />
+            <Spinner android:id="@+id/roleSpinner" android:layout_width="match_parent"
+                android:layout_height="52dp" android:layout_marginTop="4dp"
+                android:contentDescription="Chọn vai trò demo" />
+            <Button android:id="@+id/enterDemoButton" android:layout_width="match_parent"
+                android:layout_height="54dp" android:layout_marginTop="20dp"
+                android:text="Vào EcoGreen" android:textStyle="bold"
+                android:textAllCaps="false" android:textColor="@color/eco_white"
+                android:backgroundTint="@color/eco_green" />
+            <Button android:id="@+id/quickCustomerButton" android:layout_width="match_parent"
+                android:layout_height="52dp" android:layout_marginTop="6dp"
+                android:text="Trải nghiệm nhanh với vai trò khách hàng"
+                android:textAllCaps="false" android:textColor="@color/eco_green"
+                android:backgroundTint="#E4F1E7" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:gravity="center"
+            android:text="CHẾ ĐỘ DEMO OFFLINE • Việc chọn vai trò không phải xác thực, phân quyền thật. Tất cả dữ liệu lưu trên thiết bị này."
+            android:textSize="12sp" android:textColor="@color/eco_muted" />
+    </LinearLayout>
+</ScrollView>

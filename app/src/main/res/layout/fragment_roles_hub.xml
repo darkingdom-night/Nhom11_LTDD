@@ -14,6 +14,10 @@
             android:layout_marginTop="14dp" android:background="@drawable/bg_soft_green"
             android:text="DEMO OFFLINE • Các vai trò chỉ mô phỏng trên một thiết bị, không có đăng nhập/phân quyền thật."
             android:padding="14dp" android:textColor="@color/eco_green" android:textSize="12sp" />
+        <TextView android:id="@+id/activeRoleLabel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:padding="12dp" android:background="@drawable/bg_soft_green"
+            android:textColor="@color/eco_green" android:textSize="13sp" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="22dp" android:text="Chọn vai trò để trải nghiệm"
             android:textColor="@color/eco_dark" android:textSize="18sp" android:textStyle="bold" />

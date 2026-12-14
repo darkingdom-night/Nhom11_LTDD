@@ -13,6 +13,11 @@ import com.example.ecogreen.model.Product
 import com.example.ecogreen.model.CartLine
 import com.example.ecogreen.model.LocalOrder
 import com.example.ecogreen.model.LocalOrderLine
+import com.example.ecogreen.model.DemoRole
+import com.example.ecogreen.model.DemoPolicy
+import com.example.ecogreen.model.DemoSession
+import com.example.ecogreen.ui.auth.DemoLoginFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.ecogreen.ui.orders.OrdersFragment
 import com.example.ecogreen.ui.orders.OrderDetailFragment
 import com.example.ecogreen.ui.profile.ProfileFragment
@@ -44,7 +49,8 @@ class MainActivity : AppCompatActivity() {
     private val catalogModel: CatalogViewModel by viewModels()
     private val cart = mutableMapOf<String, Int>()
     private val favorites = mutableSetOf<String>()
-    private var current = "home"
+    private var current = "login"
+    private var demoSession: DemoSession? = null
     private var chosen = "CT01"
     private var lastQuery = ""
     private var manageReturnTo = "profile"
@@ -57,15 +63,20 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         restore()
+        restoreDemoSession()
         catalogModel.setFavoriteIds(favorites)
         binding.homeTab.setOnClickListener { showHome() }
         binding.cartTab.setOnClickListener { showCart() }
         binding.ordersTab.setOnClickListener { showOrders() }
         binding.profileTab.setOnClickListener { showProfile() }
-        showHome()
+        if (demoSession == null) showDemoLogin() else showRoleLanding()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (current) {
+                    "login" -> {
+                        if (demoSession != null) showProfile()
+                        else { isEnabled = false; onBackPressedDispatcher.onBackPressed() }
+                    }
                     "trace" -> showDetail(chosen)
                     "checkout" -> showCart()
                     "order_detail" -> showOrders()
@@ -86,11 +97,12 @@ class MainActivity : AppCompatActivity() {
         binding.toolbarTitle.text = title
         binding.legacyScroll.visibility = View.GONE
         binding.catalogContainer.visibility = View.VISIBLE
+        binding.bottomNavigation.visibility = if (tag == "login") View.GONE else View.VISIBLE
         supportFragmentManager.beginTransaction()
             .replace(R.id.catalogContainer, fragment, tag)
             .commit()
         updateCartTab()
-        highlightNav()
+        if (tag != "login") highlightNav()
     }
 
     private fun updateCartTab() {
@@ -101,6 +113,7 @@ class MainActivity : AppCompatActivity() {
     private fun screen(title: String) {
         binding.catalogContainer.visibility = View.GONE
         binding.legacyScroll.visibility = View.VISIBLE
+        binding.bottomNavigation.visibility = View.VISIBLE
         content.removeAllViews()
         binding.toolbarTitle.text = title
         binding.homeTab.setOnClickListener { showHome() }
@@ -170,6 +183,73 @@ class MainActivity : AppCompatActivity() {
         content.addView(card)
     }
 
+    // GIAI ĐOẠN 9: lưu phiên chọn vai trò demo, KHÔNG xác thực tài khoản thật.
+    fun getDemoSession(): DemoSession? = demoSession
+
+    private fun restoreDemoSession() {
+        val role = DemoRole.fromId(prefs.getString("demo_role", null))
+        val name = prefs.getString("demo_name", "")?.trim().orEmpty()
+        demoSession = if (role != null && name.isNotBlank()) DemoSession(name, role) else null
+    }
+
+    private fun saveDemoSession(session: DemoSession) {
+        demoSession = session
+        prefs.edit().putString("demo_name", session.displayName)
+            .putString("demo_role", session.role.id).apply()
+    }
+
+    private fun showDemoLogin() {
+        current = "login"
+        openFragment("Chọn vai trò demo", DemoLoginFragment(), "login")
+    }
+
+    fun onDemoLogin(name: String, role: DemoRole) {
+        val safeName = name.trim()
+        if (safeName.length !in 2..60) { notice("Tên hiển thị cần 2–60 ký tự"); return }
+        saveDemoSession(DemoSession(safeName, role))
+        showRoleLanding()
+    }
+
+    private fun showRoleLanding() {
+        when (demoSession?.role) {
+            DemoRole.CUSTOMER -> showHome()
+            DemoRole.SUPPLIER -> showSupplier()
+            DemoRole.ADMIN -> showAdmin()
+            DemoRole.WAREHOUSE -> showWarehouse()
+            DemoRole.DELIVERY -> showDelivery()
+            null -> showDemoLogin()
+        }
+    }
+
+    private fun changeDemoRole(role: DemoRole) {
+        val session = demoSession ?: run { showDemoLogin(); return }
+        saveDemoSession(session.copy(role = role))
+        showRoleLanding()
+    }
+
+    fun onProfileSwitchRole() = showDemoLogin()
+
+    fun onProfileLogout() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Kết thúc phiên demo?")
+            .setMessage("Tên và vai trò demo sẽ được đăng xuất. Giỏ hàng, đơn hàng và tồn kho vẫn được giữ trên máy này.")
+            .setNegativeButton("Ở lại", null)
+            .setPositiveButton("Đăng xuất") { _, _ ->
+                prefs.edit().remove("demo_name").remove("demo_role").apply()
+                demoSession = null
+                showDemoLogin()
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun requireCustomer(): Boolean {
+        if (DemoPolicy.canCheckout(demoSession?.role)) return true
+        notice("Chọn vai trò Khách hàng để đặt hàng demo")
+        showDemoLogin()
+        return false
+    }
+
     private fun showHome(query: String = "", category: String = "Tất cả") {
         current = "home"
         lastQuery = query
@@ -182,8 +262,8 @@ class MainActivity : AppCompatActivity() {
     fun onCatalogFavorites() = showFavorites()
     fun onCatalogProfile() = showProfile()
     fun onCatalogSupplier() {
-        supplierReturnTo = "home"
-        showSupplier()
+        supplierReturnTo = "roles"
+        changeDemoRole(DemoRole.SUPPLIER)
     }
     fun onCatalogToggleFavorite(id: String) { toggleFavorite(id) }
 
@@ -226,6 +306,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun addCart(id: String, quantity: Int = 1) {
         if (product(id) == null || quantity <= 0) return
+        val remaining = stock(id) - (cart[id] ?: 0)
+        if (remaining < quantity) {
+            notice("Không đủ hàng demo, còn ${remaining.coerceAtLeast(0)} kg có thể thêm")
+            return
+        }
         cart[id] = (cart[id] ?: 0) + quantity
         saveCart()
         updateCartTab()
@@ -233,11 +318,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     data class Receiver(val name: String, val phone: String, val address: String)
-    fun savedReceiver(): Receiver = Receiver(
-        prefs.getString("buyer_name", "").orEmpty(),
-        prefs.getString("buyer_phone", "").orEmpty(),
-        prefs.getString("buyer_address", "").orEmpty()
-    )
+    fun savedReceiver(): Receiver {
+        val storedName = prefs.getString("buyer_name", "").orEmpty()
+        val demoCustomerName = if (demoSession?.role == DemoRole.CUSTOMER)
+            demoSession?.displayName.orEmpty() else ""
+        return Receiver(
+            storedName.ifBlank { demoCustomerName },
+            prefs.getString("buyer_phone", "").orEmpty(),
+            prefs.getString("buyer_address", "").orEmpty()
+        )
+    }
 
     fun getCartLines(): List<CartLine> = products.mapNotNull { p ->
         val qty = cart[p.id] ?: 0
@@ -248,6 +338,7 @@ class MainActivity : AppCompatActivity() {
     fun onCartChange(id: String, amount: Int) {
         val currentQty = cart[id] ?: return
         val next = currentQty + amount
+        if (next > stock(id)) { notice("Tồn kho demo chỉ còn ${stock(id)} kg"); return }
         if (next <= 0) cart.remove(id) else cart[id] = next
         saveCart()
         updateCartTab()
@@ -258,7 +349,7 @@ class MainActivity : AppCompatActivity() {
         updateCartTab()
     }
     fun onCartShop() = showHome()
-    fun onCartCheckout() = showCheckout()
+    fun onCartCheckout() { if (requireCustomer()) showCheckout() }
     fun onCheckoutBack() = showCart()
 
     private fun showCart() {
@@ -274,7 +365,18 @@ class MainActivity : AppCompatActivity() {
 
     // Vẫn giữ cấu trúc JSON/SharedPreferences từ giai đoạn 4 để không mất đơn cũ.
     fun submitLocalOrder(name: String, phone: String, address: String, note: String) {
+        if (!requireCustomer()) return
         if (cart.isEmpty()) { notice("Giỏ hàng đang trống"); showCart(); return }
+        if (name.isBlank() || !phone.matches(Regex("[0-9]{10,11}")) || address.isBlank()) {
+            notice("Vui lòng nhập đầy đủ thông tin nhận hàng hợp lệ")
+            return
+        }
+        val outOfStock = cart.entries.firstOrNull { (id, qty) -> qty > stock(id) }
+        if (outOfStock != null) {
+            notice("Tồn kho không đủ cho sản phẩm ${product(outOfStock.key)?.name ?: outOfStock.key}")
+            showCart()
+            return
+        }
         prefs.edit().putString("buyer_name", name)
             .putString("buyer_phone", phone).putString("buyer_address", address).apply()
         val orders = readOrders()
@@ -288,8 +390,12 @@ class MainActivity : AppCompatActivity() {
             .put("status", "Đã tiếp nhận (mô phỏng)")
             .put("name", name).put("phone", phone)
             .put("address", address).put("note", note).put("items", items)
+            .put("stockReserved", true)
         orders.put(order)
-        prefs.edit().putString("orders", orders.toString()).apply()
+        // Chỉ các đơn tạo từ giai đoạn 9 mới đánh dấu đã trừ tồn kho.
+        val editor = prefs.edit().putString("orders", orders.toString())
+        cart.forEach { (id, qty) -> editor.putInt("stock_$id", stock(id) - qty) }
+        editor.apply()
         cart.clear()
         saveCart()
         updateCartTab()
@@ -314,7 +420,10 @@ class MainActivity : AppCompatActivity() {
     fun onProfileFavorites() = showFavorites()
     fun onProfileOrders() = showOrders()
     fun onProfileRoles() = showRoles()
-    fun onProfileManageOrders() = showManageOrders()
+    fun onProfileManageOrders() {
+        if (DemoPolicy.canManageAllOrders(demoSession?.role)) showManageOrders()
+        else notice("Chọn vai trò Quản trị viên để quản lý đơn demo")
+    }
 
     fun onProfileSave(name: String, phone: String, address: String): Boolean {
         if (phone.isNotBlank() && !phone.matches(Regex("[0-9]{10,11}"))) {
@@ -352,6 +461,10 @@ class MainActivity : AppCompatActivity() {
     fun getLocalOrder(index: Int): LocalOrder? = getLocalOrders().firstOrNull { it.index == index }
 
     fun onOrderCancel(index: Int) {
+        if (!DemoPolicy.canCheckout(demoSession?.role)) {
+            notice("Chọn vai trò Khách hàng để hủy đơn demo")
+            return
+        }
         val orders = readOrders()
         val order = orders.optJSONObject(index) ?: return
         if (order.optString("status") != "Đã tiếp nhận (mô phỏng)") {
@@ -360,18 +473,40 @@ class MainActivity : AppCompatActivity() {
             return
         }
         order.put("status", "Đã hủy (mô phỏng)")
-        prefs.edit().putString("orders", orders.toString()).apply()
+        // Hoàn kho đúng một lần, chỉ khi đơn đã trừ kho ở giai đoạn 9.
+        val editor = prefs.edit()
+        if (order.optBoolean("stockReserved", false)) {
+            val lines = order.optJSONArray("items") ?: JSONArray()
+            for (j in 0 until lines.length()) {
+                val line = lines.optJSONObject(j) ?: continue
+                val id = line.optString("id")
+                val qty = line.optInt("quantity", 0)
+                if (product(id) != null && qty > 0) {
+                    editor.putInt("stock_$id", (stock(id) + qty).coerceAtMost(1_000_000))
+                }
+            }
+            order.put("stockReserved", false)
+        }
+        editor.putString("orders", orders.toString()).apply()
         notice("Đã hủy đơn hàng trên thiết bị")
         showOrderDetail(index)
     }
 
     fun onOrderReorder(index: Int) {
+        if (!DemoPolicy.canCheckout(demoSession?.role)) {
+            notice("Chọn vai trò Khách hàng để mua lại")
+            return
+        }
         val order = getLocalOrder(index) ?: return
         var count = 0
         order.items.forEach { line ->
             if (product(line.productId) != null && line.quantity > 0) {
-                cart[line.productId] = (cart[line.productId] ?: 0) + line.quantity
-                count += line.quantity
+                val allowed = (stock(line.productId) - (cart[line.productId] ?: 0))
+                    .coerceAtLeast(0).coerceAtMost(line.quantity)
+                if (allowed > 0) {
+                    cart[line.productId] = (cart[line.productId] ?: 0) + allowed
+                    count += allowed
+                }
             }
         }
         if (count == 0) { notice("Đơn cũ không có sản phẩm để mua lại"); return }
@@ -439,12 +574,12 @@ class MainActivity : AppCompatActivity() {
 
     fun getSupplierProducts(): List<Product> = products
     fun onRolesSupplier() {
-        supplierReturnTo = if (current == "admin") "admin" else "roles"
-        showSupplier()
+        supplierReturnTo = "roles"
+        changeDemoRole(DemoRole.SUPPLIER)
     }
-    fun onRolesAdmin() = showAdmin()
-    fun onRolesWarehouse() = showWarehouse()
-    fun onRolesDelivery() = showDelivery()
+    fun onRolesAdmin() = changeDemoRole(DemoRole.ADMIN)
+    fun onRolesWarehouse() = changeDemoRole(DemoRole.WAREHOUSE)
+    fun onRolesDelivery() = changeDemoRole(DemoRole.DELIVERY)
     fun onRolesBack() = showProfile()
 
     private fun showSupplier() {
@@ -453,6 +588,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun onSupplierSaveStock(id: String, quantity: Int): Boolean {
+        if (!DemoPolicy.canEditStock(demoSession?.role)) {
+            notice("Chọn vai trò Nhà cung cấp để cập nhật tồn kho demo")
+            return false
+        }
         if (product(id) == null || quantity !in 0..1_000_000) {
             notice("Số lượng tồn kho không hợp lệ")
             return false
@@ -491,14 +630,13 @@ class MainActivity : AppCompatActivity() {
 
     /** Atomic-style validation for the demo workflow: never skip a step or resurrect cancelled orders. */
     fun onOperatorUpdateStatus(index: Int, expected: String, next: String): Boolean {
-        val transitions = mapOf(
-            "Đã tiếp nhận (mô phỏng)" to "Đang chuẩn bị (mô phỏng)",
-            "Đang chuẩn bị (mô phỏng)" to "Đang giao (mô phỏng)",
-            "Đang giao (mô phỏng)" to "Đã giao (mô phỏng)"
-        )
+        if (!DemoPolicy.canTransition(demoSession?.role, expected, next)) {
+            notice("Vai trò demo hiện tại không thể xử lý bước này")
+            return false
+        }
         val orders = readOrders()
         val order = orders.optJSONObject(index)
-        if (order == null || order.optString("status") != expected || transitions[expected] != next) {
+        if (order == null || order.optString("status") != expected) {
             notice("Đơn hàng đã thay đổi hoặc không thể chuyển trạng thái")
             return false
         }
