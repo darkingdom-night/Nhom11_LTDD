@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/eco_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="60dp"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@color/eco_background" android:paddingHorizontal="18dp">
+        <TextView android:layout_width="42dp" android:layout_height="42dp"
+            android:text="🌱" android:textSize="24sp" android:gravity="center"
+            android:background="@drawable/bg_soft_green" />
+        <TextView android:id="@+id/toolbarTitle" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="12dp" android:text="EcoGreen" android:textSize="20sp"
+            android:textStyle="bold" android:textColor="@color/eco_dark" android:maxLines="1" />
+    </LinearLayout>
+    <FrameLayout android:id="@+id/catalogContainer" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:visibility="gone" />
+    <ScrollView android:id="@+id/legacyScroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true"
+        android:clipToPadding="false">
+        <LinearLayout android:id="@+id/content" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:padding="16dp"
+            android:orientation="vertical" />
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="66dp"
+        android:gravity="center" android:orientation="horizontal" android:padding="4dp"
+        android:background="@drawable/bg_nav">
+        <Button android:id="@+id/homeTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:text="⌂&#10;Trang chủ"
+            android:textSize="11sp" android:textColor="@color/eco_green"
+            android:backgroundTint="@color/eco_background" android:textAllCaps="false"
+            android:padding="0dp" android:minHeight="0dp" android:minWidth="0dp" />
+        <Button android:id="@+id/cartTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:text="▣&#10;Giỏ hàng"
+            android:textSize="11sp" android:textColor="@color/eco_dark"
+            android:backgroundTint="@color/eco_background" android:textAllCaps="false"
+            android:padding="0dp" android:minHeight="0dp" android:minWidth="0dp" />
+        <Button android:id="@+id/ordersTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:text="▤&#10;Đơn hàng"
+            android:textSize="11sp" android:textColor="@color/eco_dark"
+            android:backgroundTint="@color/eco_background" android:textAllCaps="false"
+            android:padding="0dp" android:minHeight="0dp" android:minWidth="0dp" />
+        <Button android:id="@+id/profileTab" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:text="♙&#10;Tài khoản"
+            android:textSize="11sp" android:textColor="@color/eco_dark"
+            android:backgroundTint="@color/eco_background" android:textAllCaps="false"
+            android:padding="0dp" android:minHeight="0dp" android:minWidth="0dp" />
+    </LinearLayout>
+</LinearLayout>

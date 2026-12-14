@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_margin="5dp" app:cardCornerRadius="15dp"
+    app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="#E3EAE1"
+    app:cardBackgroundColor="#FFFFFF">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="123dp"
+            android:background="@drawable/bg_product_placeholder">
+            <ImageView android:id="@+id/productImage" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:scaleType="centerCrop"
+                android:contentDescription="Ảnh minh họa nông sản" />
+            <TextView android:id="@+id/productEmoji" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:text="🍅" android:gravity="center"
+                android:textSize="50sp" android:visibility="gone" />
+            <TextView android:id="@+id/favoriteButton" android:layout_width="36dp"
+                android:layout_height="36dp" android:layout_gravity="top|end"
+                android:gravity="center" android:text="♡" android:textSize="26sp"
+                android:textColor="@color/eco_green" android:background="@drawable/bg_search"
+                android:layout_margin="6dp" />
+        </FrameLayout>
+        <TextView android:id="@+id/productOrigin" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="9dp"
+            android:paddingHorizontal="9dp" android:textSize="10sp"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/eco_muted" />
+        <TextView android:id="@+id/productName" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingHorizontal="9dp"
+            android:layout_marginTop="4dp" android:textSize="14sp" android:textStyle="bold"
+            android:textColor="@color/eco_dark" android:maxLines="2" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="9dp" android:paddingEnd="9dp"
+            android:paddingTop="3dp" android:paddingBottom="12dp">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/productPrice" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textSize="17sp"
+                    android:textColor="@color/eco_green" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="/kg" android:textColor="@color/eco_muted" android:textSize="11sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/addButton" android:layout_width="32dp"
+                android:layout_height="32dp" android:gravity="center" android:text="+"
+                android:textColor="@color/eco_white" android:textSize="22sp"
+                android:background="@drawable/bg_add" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

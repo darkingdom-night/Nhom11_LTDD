@@ -7,6 +7,12 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.viewModels
+import android.view.View
+import com.example.ecogreen.model.Product
+import com.example.ecogreen.model.SampleCatalog
+import com.example.ecogreen.ui.catalog.CatalogFragment
+import com.example.ecogreen.ui.catalog.CatalogViewModel
 import com.example.ecogreen.databinding.ActivityMainBinding
 import org.json.JSONArray
 import org.json.JSONObject
@@ -19,16 +25,8 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val prefs by lazy { getSharedPreferences("ecogreen_local", Context.MODE_PRIVATE) }
-    private val products = listOf(
-        Product("CT01", "🍅", "Cà chua Đà Lạt", 35000, "Rau củ", "Đà Lạt, Lâm Đồng", "Cà chua tươi, canh tác theo quy trình an toàn."),
-        Product("XL02", "🥬", "Xà lách búp", 25000, "Rau lá", "Đà Lạt, Lâm Đồng", "Xà lách xanh, thu hoạch trong ngày."),
-        Product("CR03", "🥕", "Cà rốt hữu cơ", 29000, "Rau củ", "Đơn Dương, Lâm Đồng", "Cà rốt giòn ngọt, có thông tin vùng trồng."),
-        Product("BR04", "🎃", "Bí đỏ", 32000, "Rau củ", "Gia Lai", "Bí đỏ tuyển chọn từ nông hộ địa phương."),
-        Product("DL05", "🍓", "Dâu tây", 89000, "Trái cây", "Đà Lạt, Lâm Đồng", "Dâu tây tươi, đóng hộp theo lô."),
-        Product("BC06", "🥦", "Bông cải xanh", 42000, "Rau lá", "Đơn Dương, Lâm Đồng", "Bông cải xanh chọn lọc."),
-        Product("CH07", "🍊", "Cam sành", 39000, "Trái cây", "Vĩnh Long", "Cam sành theo mùa, vị chua ngọt."),
-        Product("KT08", "🥔", "Khoai tây", 31000, "Rau củ", "Đà Lạt, Lâm Đồng", "Khoai tây tươi, phù hợp nhiều món ăn.")
-    )
+    private val products = SampleCatalog.products
+    private val catalogModel: CatalogViewModel by viewModels()
     private val cart = mutableMapOf<String, Int>()
     private val favorites = mutableSetOf<String>()
     private var current = "home"
@@ -42,6 +40,14 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         restore()
+        catalogModel.setFavoriteIds(favorites)
+        binding.homeTab.setOnClickListener { showHome() }
+        binding.cartTab.setOnClickListener { showCart() }
+        binding.ordersTab.setOnClickListener { showOrders() }
+        binding.profileTab.setOnClickListener { showProfile() }
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.catalogContainer, CatalogFragment(), "catalog")
+            .commitNow()
         showHome()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -59,6 +65,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun screen(title: String) {
+        binding.catalogContainer.visibility = View.GONE
+        binding.legacyScroll.visibility = View.VISIBLE
         content.removeAllViews()
         binding.toolbarTitle.text = title
         binding.homeTab.setOnClickListener { showHome() }
@@ -114,24 +122,23 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showHome(query: String = "", category: String = "Tất cả") {
-        current = "home"; lastQuery = query
-        screen("🌿 EcoGreen")
-        content.addView(text("Tươi sạch từ nông trại đến bàn ăn", true))
-        content.addView(text("Nông sản địa phương · Thông tin vùng trồng · Đặt hàng dễ dàng"))
-        val search = field("Tìm nông sản, vùng trồng...", query)
-        action("🔎 Tìm kiếm") { showHome(search.text.toString().trim(), category) }
-        val categories = listOf("Tất cả", "Rau lá", "Rau củ", "Trái cây")
-        val spinner = Spinner(this)
-        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, categories)
-        spinner.setSelection(categories.indexOf(category).coerceAtLeast(0))
-        content.addView(text("Danh mục", true)); content.addView(spinner)
-        action("Áp dụng bộ lọc") { showHome(search.text.toString().trim(), spinner.selectedItem.toString()) }
-        action("♡ Sản phẩm yêu thích (${favorites.size})") { showFavorites() }
-        val filtered = products.filter { (category == "Tất cả" || it.category == category) &&
-            (it.name.contains(query, true) || it.origin.contains(query, true)) }
-        content.addView(text("Nông sản (${filtered.size})", true))
-        if (filtered.isEmpty()) content.addView(text("Không tìm thấy sản phẩm phù hợp."))
-        filtered.forEach(::item)
+        current = "home"
+        lastQuery = query
+        binding.toolbarTitle.text = "EcoGreen"
+        binding.legacyScroll.visibility = View.GONE
+        binding.catalogContainer.visibility = View.VISIBLE
+        catalogModel.showCatalog(query, category, false)
+    }
+
+    fun onCatalogProductClick(id: String) = showDetail(id)
+    fun onCatalogAdd(id: String) = addCart(id)
+    fun onCatalogFavorites() = showFavorites()
+    fun onCatalogProfile() = showProfile()
+    fun onCatalogSupplier() = showSupplier()
+    fun onCatalogToggleFavorite(id: String) {
+        if (!favorites.add(id)) favorites.remove(id)
+        saveFavorites()
+        catalogModel.setFavoriteIds(favorites)
     }
 
     private fun showDetail(id: String) {
@@ -144,7 +151,7 @@ class MainActivity : AppCompatActivity() {
         content.addView(text(p.description))
         action(if (id in favorites) "♥ Bỏ yêu thích" else "♡ Thêm yêu thích") {
             if (!favorites.add(id)) favorites.remove(id)
-            saveFavorites(); showDetail(id)
+            saveFavorites(); catalogModel.setFavoriteIds(favorites); showDetail(id)
         }
         action("🌱 Truy xuất nguồn gốc") { showTrace() }
         action("+ Thêm 1 kg vào giỏ") { addCart(id) }
@@ -168,10 +175,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showFavorites() {
-        current = "favorites"; screen("Sản phẩm yêu thích")
-        val list = products.filter { it.id in favorites }
-        if (list.isEmpty()) content.addView(text("Bạn chưa lưu sản phẩm nào."))
-        list.forEach(::item)
+        current = "favorites"
+        binding.toolbarTitle.text = "Sản phẩm yêu thích"
+        binding.legacyScroll.visibility = View.GONE
+        binding.catalogContainer.visibility = View.VISIBLE
+        catalogModel.showCatalog("", "Tất cả", true)
     }
 
     private fun addCart(id: String) {
@@ -523,6 +531,4 @@ class MainActivity : AppCompatActivity() {
         val fav = JSONArray(prefs.getString("favorites", "[]") ?: "[]")
         for (i in 0 until fav.length()) favorites.add(fav.optString(i))
     }
-    data class Product(val id: String, val emoji: String, val name: String, val price: Int,
-                       val category: String, val origin: String, val description: String)
 }
