@@ -24,7 +24,7 @@ class DemoGuideFragment : Fragment() {
         binding.startDemoButton.setOnClickListener { host.onGuideGoShopping() }
         binding.openOrdersButton.setOnClickListener { host.onGuideGoOrders() }
         binding.backProfileButton.setOnClickListener { host.onGuideBack() }
-        binding.versionText.text = "EcoGreen 1.10-demo · Dữ liệu lưu trên thiết bị"
+        binding.versionText.text = "EcoGreen 1.11-demo · Dữ liệu lưu trên thiết bị"
     }
 
     override fun onDestroyView() {

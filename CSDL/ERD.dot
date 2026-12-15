@@ -1,0 +1,18 @@
+digraph EcoGreen {
+ graph [rankdir=LR, bgcolor="white", nodesep=.28, ranksep=.75, pad=.2,dpi=170]
+ node [shape=record, fontname="DejaVu Sans", fontsize=11, color="#42836a",style="rounded,filled",fillcolor="#eef8f1",fontcolor="#153b31",margin="0.17,0.10"]
+ edge [color="#28664d",fontname="DejaVu Sans",fontsize=10,dir=both, arrowtail=teetee, arrowhead=crowodot]
+ products [label="{products|PK  id\lname, emoji, price\lcategory, origin\ldescription, stock\l}"]
+ orders [label="{orders|PK  id\lcreated_at, status\ltotal, stock_reserved\lname, phone\laddress, note\l}"]
+ order_items [label="{order_items|PK, FK  order_id\lPK, FK  product_id\lproduct_name\lquantity, unit_price\l}"]
+ reviews [label="{reviews|PK  id\lFK  product_id\lname, comment, stars\l}"]
+ cart [label="{cart|PK, FK  product_id\lquantity\l}"]
+ favorites [label="{favorites|PK, FK  product_id\l}"]
+ receiver [label="{receiver|PK  id = 1\lname, phone, address\l}",fillcolor="#fff5df",color="#b79856"]
+ products -> cart [arrowhead=teeodot]
+ products -> favorites [arrowhead=teeodot]
+ products -> reviews
+ products -> order_items
+ orders -> order_items
+ {rank=same; products; orders; receiver}
+}

@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.ecogreen.model.Product
-import com.example.ecogreen.model.SampleCatalog
+
 
 /** State for the customer catalog. Local sample data; no network access. */
 class CatalogViewModel : ViewModel() {
@@ -21,7 +21,11 @@ class CatalogViewModel : ViewModel() {
 
     private var savedFavorites: Set<String> = emptySet()
 
-    init { refresh() }
+    private var products = emptyList<Product>()
+    fun setProducts(items: List<Product>) {
+        products = items
+        refresh()
+    }
 
     fun showCatalog(query: String = "", category: String = "Tất cả", favoritesOnly: Boolean = false) {
         _mode.value = favoritesOnly
@@ -51,7 +55,7 @@ class CatalogViewModel : ViewModel() {
         val queryValue = _query.value.orEmpty().trim()
         val categoryValue = _category.value ?: "Tất cả"
         val onlySaved = _mode.value == true
-        _items.value = SampleCatalog.products
+        _items.value = products
             .asSequence()
             .filter { !onlySaved || it.id in savedFavorites }
             .filter { categoryValue == "Tất cả" || it.category == categoryValue }

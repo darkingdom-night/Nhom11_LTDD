@@ -1,6 +1,6 @@
 package com.example.ecogreen.model
 
-/** Snapshot of an order stored locally, preserving its original JSON array index. */
+/** Snapshot of an order stored locally, using SQLite order id minus one for UI compatibility. */
 data class LocalOrder(
     val index: Int,
     val time: String,

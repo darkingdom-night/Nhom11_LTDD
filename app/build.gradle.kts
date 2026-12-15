@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.ecogreen"
         minSdk = 24
         targetSdk = 37
-        versionCode = 10
-        versionName = "1.10-demo"
+        versionCode = 11
+        versionName = "1.11-demo"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

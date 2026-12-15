@@ -35,12 +35,10 @@ import com.example.ecogreen.ui.detail.ProductDetailFragment
 import com.example.ecogreen.ui.cart.CartFragment
 import com.example.ecogreen.ui.checkout.CheckoutFragment
 import androidx.fragment.app.Fragment
-import com.example.ecogreen.model.SampleCatalog
+import com.example.ecogreen.data.EcoDatabase
 import com.example.ecogreen.ui.catalog.CatalogFragment
 import com.example.ecogreen.ui.catalog.CatalogViewModel
 import com.example.ecogreen.databinding.ActivityMainBinding
-import org.json.JSONArray
-import org.json.JSONObject
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -50,7 +48,8 @@ import java.util.Locale
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val prefs by lazy { getSharedPreferences("ecogreen_local", Context.MODE_PRIVATE) }
-    private val products = SampleCatalog.products
+    private val store by lazy { EcoDatabase(applicationContext) }
+    private val products by lazy { store.products() }
     private val catalogModel: CatalogViewModel by viewModels()
     private val cart = mutableMapOf<String, Int>()
     private val favorites = mutableSetOf<String>()
@@ -85,6 +84,7 @@ class MainActivity : AppCompatActivity() {
             ViewCompat.requestApplyInsets(binding.root)
         }
         restore()
+        catalogModel.setProducts(products)
         restoreDemoSession()
         catalogModel.setFavoriteIds(favorites)
         binding.homeTab.setOnClickListener { showHome() }
@@ -400,14 +400,9 @@ class MainActivity : AppCompatActivity() {
 
     data class Receiver(val name: String, val phone: String, val address: String)
     fun savedReceiver(): Receiver {
-        val storedName = prefs.getString("buyer_name", "").orEmpty()
-        val demoCustomerName = if (demoSession?.role == DemoRole.CUSTOMER)
-            demoSession?.displayName.orEmpty() else ""
-        return Receiver(
-            storedName.ifBlank { demoCustomerName },
-            prefs.getString("buyer_phone", "").orEmpty(),
-            prefs.getString("buyer_address", "").orEmpty()
-        )
+        val r = store.receiver()
+        val fallback = demoSession?.takeIf { it.role == DemoRole.CUSTOMER }?.displayName.orEmpty()
+        return Receiver(r.name.ifBlank { fallback },r.phone,r.address)
     }
 
     fun getCartLines(): List<CartLine> = products.mapNotNull { p ->
@@ -447,7 +442,6 @@ class MainActivity : AppCompatActivity() {
         openFragment("Đặt hàng", CheckoutFragment(), "checkout")
     }
 
-    // Vẫn giữ cấu trúc JSON/SharedPreferences từ giai đoạn 4 để không mất đơn cũ.
     fun submitLocalOrder(name: String, phone: String, address: String, note: String) {
         if (!requireCustomer()) return
         if (cart.isEmpty()) { notice("Giỏ hàng đang trống"); showCart(); return }
@@ -463,27 +457,19 @@ class MainActivity : AppCompatActivity() {
             showCart()
             return
         }
-        prefs.edit().putString("buyer_name", name)
-            .putString("buyer_phone", phone).putString("buyer_address", address).apply()
-        val orders = readOrders()
-        val items = JSONArray()
-        cart.forEach { (id, quantity) ->
-            items.put(JSONObject().put("id", id).put("quantity", quantity))
+        val time = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+        try {
+            store.checkout(EcoDatabase.Receiver(name,phone,address),note,time,cart,getCartTotal())
+        } catch (e: android.database.sqlite.SQLiteException) {
+            notice("Không thể lưu đơn. Hãy kiểm tra tồn kho và bộ nhớ.")
+            return
+        } catch (e: IllegalStateException) {
+            restore()
+            notice("Dữ liệu đã thay đổi. Vui lòng kiểm tra lại giỏ hàng.")
+            showCart()
+            return
         }
-        val order = JSONObject()
-            .put("time", SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date()))
-            .put("total", getCartTotal())
-            .put("status", "Đã tiếp nhận (mô phỏng)")
-            .put("name", name).put("phone", phone)
-            .put("address", address).put("note", note).put("items", items)
-            .put("stockReserved", true)
-        orders.put(order)
-        // Chỉ các đơn tạo từ giai đoạn 9 mới đánh dấu đã trừ tồn kho.
-        val editor = prefs.edit().putString("orders", orders.toString())
-        cart.forEach { (id, qty) -> editor.putInt("stock_$id", stock(id) - qty) }
-        editor.apply()
         cart.clear()
-        saveCart()
         updateCartTab()
         notice("Đặt hàng mô phỏng thành công!")
         showOrders()
@@ -526,33 +512,12 @@ class MainActivity : AppCompatActivity() {
             notice("Số điện thoại phải có 10–11 chữ số")
             return false
         }
-        prefs.edit().putString("buyer_name", name)
-            .putString("buyer_phone", phone)
-            .putString("buyer_address", address).apply()
+        store.saveReceiver(EcoDatabase.Receiver(name,phone,address))
         notice("Đã lưu thông tin trên thiết bị")
         return true
     }
 
-    fun getLocalOrders(): List<LocalOrder> {
-        val orders = readOrders()
-        return (0 until orders.length()).mapNotNull { index ->
-            val o = orders.optJSONObject(index) ?: return@mapNotNull null
-            val rawItems = o.optJSONArray("items") ?: JSONArray()
-            val items = (0 until rawItems.length()).mapNotNull item@{ j ->
-                val entry = rawItems.optJSONObject(j) ?: return@item null
-                val id = entry.optString("id")
-                val p = product(id)
-                LocalOrderLine(id, p?.name ?: id, p?.emoji ?: "🌿",
-                    entry.optInt("quantity", 0), p?.price ?: 0)
-            }
-            LocalOrder(
-                index = index, time = o.optString("time"), status = o.optString("status"),
-                total = o.optInt("total"), name = o.optString("name"),
-                phone = o.optString("phone"), address = o.optString("address"),
-                note = o.optString("note"), items = items
-            )
-        }
-    }
+    fun getLocalOrders(): List<LocalOrder> = store.orders()
 
     fun getLocalOrder(index: Int): LocalOrder? = getLocalOrders().firstOrNull { it.index == index }
 
@@ -561,29 +526,16 @@ class MainActivity : AppCompatActivity() {
             notice("Chọn vai trò Khách hàng để hủy đơn demo")
             return
         }
-        val orders = readOrders()
-        val order = orders.optJSONObject(index) ?: return
-        if (order.optString("status") != "Đã tiếp nhận (mô phỏng)") {
-            notice("Chỉ có thể hủy đơn mới được tiếp nhận")
-            showOrderDetail(index)
+        try {
+            if (!store.cancel(index)) {
+                notice("Chỉ có thể hủy đơn mới được tiếp nhận")
+                showOrderDetail(index)
+                return
+            }
+        } catch (e: android.database.sqlite.SQLiteConstraintException) {
+            notice("Không thể hoàn kho vượt giới hạn 1.000.000 kg")
             return
         }
-        order.put("status", "Đã hủy (mô phỏng)")
-        // Hoàn kho đúng một lần, chỉ khi đơn đã trừ kho ở giai đoạn 9.
-        val editor = prefs.edit()
-        if (order.optBoolean("stockReserved", false)) {
-            val lines = order.optJSONArray("items") ?: JSONArray()
-            for (j in 0 until lines.length()) {
-                val line = lines.optJSONObject(j) ?: continue
-                val id = line.optString("id")
-                val qty = line.optInt("quantity", 0)
-                if (product(id) != null && qty > 0) {
-                    editor.putInt("stock_$id", (stock(id) + qty).coerceAtMost(1_000_000))
-                }
-            }
-            order.put("stockReserved", false)
-        }
-        editor.putString("orders", orders.toString()).apply()
         notice("Đã hủy đơn hàng trên thiết bị")
         showOrderDetail(index)
     }
@@ -613,11 +565,6 @@ class MainActivity : AppCompatActivity() {
         showCart()
     }
 
-    // GIAI ĐOẠN 3: XEM ĐƠN, HỦY ĐƠN, MUA LẠI VÀ ĐÁNH GIÁ CỤC BỘ
-    private fun readOrders(): JSONArray = runCatching {
-        JSONArray(prefs.getString("orders", "[]") ?: "[]")
-    }.getOrElse { JSONArray() }
-
     private fun showOrderDetail(index: Int) {
         if (getLocalOrder(index) == null) { showOrders(); return }
         current = "order_detail"
@@ -631,15 +578,11 @@ class MainActivity : AppCompatActivity() {
         screen("Đánh giá ${p.name}")
         content.addView(text("⭐ Đánh giá từ người dùng trên thiết bị này", true))
         content.addView(text("Đánh giá là dữ liệu minh họa cục bộ, không được xác minh mua hàng."))
-        val reviews = runCatching {
-            JSONArray(prefs.getString("reviews_$id", "[]") ?: "[]")
-        }.getOrElse { JSONArray() }
-        for (i in reviews.length() - 1 downTo 0) {
-            val review = reviews.optJSONObject(i) ?: continue
-            content.addView(text("${"★".repeat(review.optInt("stars", 5).coerceIn(1, 5))}  ${review.optString("name", "Khách hàng")}", true))
-            content.addView(text(review.optString("comment")))
+        for (review in store.reviews(id)) {
+            content.addView(text("${"★".repeat(review.stars)}  ${review.name}", true))
+            content.addView(text(review.comment))
         }
-        val name = field("Tên người đánh giá", prefs.getString("buyer_name", "") ?: "")
+        val name = field("Tên người đánh giá", store.receiver().name)
         content.addView(text("Chọn số sao"))
         val rating = Spinner(this)
         rating.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("5 sao", "4 sao", "3 sao", "2 sao", "1 sao"))
@@ -649,8 +592,7 @@ class MainActivity : AppCompatActivity() {
             val n = name.text.toString().trim()
             val c = comment.text.toString().trim()
             if (n.isBlank() || c.isBlank()) { notice("Vui lòng nhập tên và nhận xét"); return@action }
-            reviews.put(JSONObject().put("name", n).put("comment", c).put("stars", 5 - rating.selectedItemPosition))
-            prefs.edit().putString("reviews_$id", reviews.toString()).apply()
+            store.addReview(id,EcoDatabase.Review(n,c,5 - rating.selectedItemPosition))
             showReviews(id)
         }
         action("← Về sản phẩm") { showDetail(id) }
@@ -668,10 +610,8 @@ class MainActivity : AppCompatActivity() {
         openFragment("Trung tâm vận hành", RolesHubFragment(), "roles")
     }
 
-    private fun stock(id: String): Int = prefs.getInt("stock_$id", 30)
-    private fun setStock(id: String, quantity: Int) {
-        prefs.edit().putInt("stock_$id", quantity.coerceAtLeast(0)).apply()
-    }
+    private fun stock(id: String): Int = store.stock(id)
+    private fun setStock(id: String, quantity: Int) = store.setStock(id,quantity)
 
     fun getSupplierProducts(): List<Product> = products
     fun onRolesSupplier() {
@@ -735,43 +675,25 @@ class MainActivity : AppCompatActivity() {
             notice("Vai trò demo hiện tại không thể xử lý bước này")
             return false
         }
-        val orders = readOrders()
-        val order = orders.optJSONObject(index)
-        if (order == null || order.optString("status") != expected) {
+        if (!store.advance(index,expected,next)) {
             notice("Đơn hàng đã thay đổi hoặc không thể chuyển trạng thái")
             return false
         }
-        order.put("status", next)
-        prefs.edit().putString("orders", orders.toString()).apply()
         notice("Đã cập nhật đơn #${index + 1} (demo)")
         return true
     }
 
-    private fun saveCart() {
-        val json = JSONObject(); cart.forEach { (id, qty) -> json.put(id, qty) }
-        prefs.edit().putString("cart", json.toString()).apply()
-    }
-    private fun saveFavorites() { prefs.edit().putString("favorites", JSONArray(favorites.toList()).toString()).apply() }
+    private fun saveCart() = store.saveCart(cart)
+    private fun saveFavorites() = store.saveFavorites(favorites)
     private fun restore() {
         cart.clear()
+        cart.putAll(store.cart())
         favorites.clear()
-        val json = runCatching {
-            JSONObject(prefs.getString("cart", "{}") ?: "{}")
-        }.getOrElse { JSONObject() }
-        val keys = json.keys()
-        while (keys.hasNext()) {
-            val id = keys.next()
-            val quantity = json.optInt(id, 0)
-            if (product(id) != null && quantity > 0) {
-                cart[id] = quantity.coerceAtMost(DemoCartPolicy.MAX_KG_PER_PRODUCT)
-            }
-        }
-        val fav = runCatching {
-            JSONArray(prefs.getString("favorites", "[]") ?: "[]")
-        }.getOrElse { JSONArray() }
-        for (i in 0 until fav.length()) {
-            val id = fav.optString(i)
-            if (product(id) != null) favorites.add(id)
-        }
+        favorites.addAll(store.favorites())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        store.close()
     }
 }
