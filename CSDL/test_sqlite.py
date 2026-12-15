@@ -4,6 +4,7 @@ main=pathlib.Path(__file__).resolve().parents[1]/'app/src/main'
 schema=(main/'assets/ecogreen.sql').read_text(encoding='utf8')
 source=(main/'java/com/example/ecogreen/data/EcoDatabase.kt').read_text(encoding='utf8')
 sql=re.findall(r'"((?:INSERT|UPDATE|SELECT)[^"]+)"',source)
+sql=[s for s in sql if s != "INSERT INTO users"]  # startsWith filter in onUpgrade
 def stmt(prefix):
     return next(s for s in sql if s.startswith(prefix))
 db=sqlite3.connect(':memory:')
@@ -55,3 +56,31 @@ assert stock()==28
 assert q(cancel,(2,)).rowcount==1 and stock()==30
 assert not q('pragma foreign_key_check').fetchall() and q('pragma integrity_check').fetchone()==('ok',)
 print('PASS: schema, SQL syntax, constraints, checkout, snapshot, cancellation, rollback, legacy stock, integrity')
+
+import hashlib,base64,hmac
+accounts=dict(customer='customer',supplier='supplier',admin='admin',warehouse='warehouse',shipper='delivery')
+def login(conn,name,password):
+    user=conn.execute('SELECT role,salt,password_hash FROM users WHERE username=?',(name,)).fetchone()
+    if not user:return None
+    role,salt,h=user
+    actual=hashlib.pbkdf2_hmac('sha1',password.encode(),base64.b64decode(salt),240000,20)
+    return role if hmac.compare_digest(actual,base64.b64decode(h)) else None
+assert q('select count(*) from users').fetchone()==(5,)
+for name,role in accounts.items():
+    assert login(db,name,'Eco@123456')==role
+    assert login(db,name,'wrong') is None
+assert login(db,'unknown','Eco@123456') is None
+before=q('select * from orders').fetchall()
+q('DROP TABLE users')
+q('PRAGMA user_version=1')
+upgrade=[s.strip() for s in schema.split('-- statement') if s.strip().startswith(('CREATE TABLE users','INSERT INTO users'))]
+assert len(upgrade)==6
+with db:
+    for s in upgrade:q(s)
+    q('PRAGMA user_version=2')
+assert before==q('select * from orders').fetchall()
+sample=sqlite3.connect((main.parents[2]/'CSDL/ecogreen.db').resolve().as_uri()+'?mode=ro',uri=True)
+assert sample.execute('PRAGMA user_version').fetchone()==(2,)
+assert sample.execute('select * from users order by username').fetchall()==q('select * from users order by username').fetchall()
+assert sample.execute('pragma integrity_check').fetchone()==('ok',)
+print('PASS: five role mappings, passwords accepted/rejected, unknown user, v1 upgrade, sample database')

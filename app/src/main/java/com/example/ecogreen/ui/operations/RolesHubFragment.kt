@@ -8,7 +8,6 @@ import androidx.fragment.app.Fragment
 import com.example.ecogreen.MainActivity
 import com.example.ecogreen.databinding.FragmentRolesHubBinding
 
-/** Each role is a local demo entry point, not real authentication. */
 class RolesHubFragment : Fragment() {
     private var _binding: FragmentRolesHubBinding? = null
     private val b get() = requireNotNull(_binding)

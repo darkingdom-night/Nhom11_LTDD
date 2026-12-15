@@ -10,3 +10,4 @@ SELECT p.name FROM favorites f JOIN products p ON f.product_id=p.id;
 SELECT * FROM receiver;
 PRAGMA foreign_key_check;
 PRAGMA integrity_check;
+SELECT username, role FROM users ORDER BY username;

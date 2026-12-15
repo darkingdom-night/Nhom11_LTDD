@@ -9,10 +9,11 @@ digraph EcoGreen {
  cart [label="{cart|PK, FK  product_id\lquantity\l}"]
  favorites [label="{favorites|PK, FK  product_id\l}"]
  receiver [label="{receiver|PK  id = 1\lname, phone, address\l}",fillcolor="#fff5df",color="#b79856"]
+ users [label="{users|PK  username\lrole, salt, password_hash\l}",fillcolor="#fff5df",color="#b79856"]
  products -> cart [arrowhead=teeodot]
  products -> favorites [arrowhead=teeodot]
  products -> reviews
  products -> order_items
  orders -> order_items
- {rank=same; products; orders; receiver}
+ {rank=same; products; orders; receiver; users}
 }

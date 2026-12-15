@@ -10,7 +10,7 @@ import org.json.JSONObject
 
 class EcoDatabase(private val app: Context, file: String = "ecogreen.db",
                   private val legacy: String = "ecogreen_local") :
-    SQLiteOpenHelper(app, file, null, 1) {
+    SQLiteOpenHelper(app, file, null, 2) {
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
@@ -26,7 +26,34 @@ class EcoDatabase(private val app: Context, file: String = "ecogreen.db",
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        error("Missing migration $oldVersion -> $newVersion")
+        check(oldVersion == 1 && newVersion == 2)
+        val sql = app.assets.open("ecogreen.sql").bufferedReader().use { it.readText() }
+        val statements = sql.split("-- statement").map { it.trim() }
+            .filter { it.startsWith("CREATE TABLE users") || it.startsWith("INSERT INTO users") }
+        check(statements.size == 6)
+        statements.forEach { db.execSQL(it) }
+    }
+
+    fun sessionFor(username: String): DemoSession? =
+        rows("SELECT username,role FROM users WHERE username=?",username) {
+            DemoSession(getString(0),requireNotNull(DemoRole.fromId(getString(1))))
+        }.singleOrNull()
+
+    // ASCII demo passwords, PBKDF2-HMAC-SHA1 for Android API 24+.
+    fun authenticate(username: String, password: CharArray): DemoSession? {
+        val record = rows("SELECT salt,password_hash FROM users WHERE username=?",username) {
+            getString(0) to getString(1)
+        }.singleOrNull() ?: return null
+        val salt = android.util.Base64.decode(record.first,android.util.Base64.DEFAULT)
+        val expected = android.util.Base64.decode(record.second,android.util.Base64.DEFAULT)
+        val spec = javax.crypto.spec.PBEKeySpec(password,salt,240000,160)
+        return try {
+            val actual = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+                .generateSecret(spec).encoded
+            if (java.security.MessageDigest.isEqual(actual,expected)) sessionFor(username) else null
+        } finally {
+            spec.clearPassword()
+        }
     }
 
     private fun transaction(block: (SQLiteDatabase) -> Unit) {

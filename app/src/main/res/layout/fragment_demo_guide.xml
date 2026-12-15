@@ -24,32 +24,32 @@
                 android:text="01   Khách hàng đặt nông sản" android:textStyle="bold"
                 android:textColor="@color/eco_green" android:textSize="17sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="Chọn Khách hàng → tìm kiếm → xem chi tiết và nguồn gốc → thêm giỏ → nhập địa chỉ demo → đặt hàng."
+                android:layout_marginTop="8dp" android:text="Đăng nhập customer → tìm kiếm → xem chi tiết và nguồn gốc → thêm giỏ → nhập địa chỉ demo → đặt hàng."
                 android:textColor="@color/eco_dark" android:textSize="14sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:text="02   Kho xử lý đơn" android:textStyle="bold"
                 android:textColor="@color/eco_green" android:textSize="17sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="Tài khoản → Đổi vai trò → Nhân viên kho → Bắt đầu chuẩn bị → Bàn giao."
+                android:layout_marginTop="8dp" android:text="Tài khoản → Đổi tài khoản → warehouse → Bắt đầu chuẩn bị → Bàn giao."
                 android:textColor="@color/eco_dark" android:textSize="14sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:text="03   Giao hàng xác nhận" android:textStyle="bold"
                 android:textColor="@color/eco_green" android:textSize="17sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="Đổi vai trò → Nhân viên giao hàng → Chọn đơn đang giao → Xác nhận đã giao."
+                android:layout_marginTop="8dp" android:text="Đổi tài khoản → shipper → Chọn đơn đang giao → Xác nhận đã giao."
                 android:textColor="@color/eco_dark" android:textSize="14sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" android:text="04   Quản trị và nhà cung cấp" android:textStyle="bold"
                 android:textColor="@color/eco_green" android:textSize="17sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="Đổi vai trò → Quản trị viên để xem thống kê; Nhà cung cấp để kiểm tra và sửa tồn kho mẫu."
+                android:layout_marginTop="8dp" android:text="Đăng nhập admin để xem thống kê hoặc supplier để sửa tồn kho."
                 android:textColor="@color/eco_dark" android:textSize="14sp" />
         </LinearLayout>
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="15dp" android:background="@drawable/bg_soft_green"
             android:padding="14dp"
-            android:text="LƯU Ý: Vai trò, đơn hàng, truy xuất nguồn gốc và COD chỉ là mô phỏng. Không có đăng nhập bảo mật, cổng thanh toán, đồng bộ SQL hoặc giao hàng thật. Hãy sử dụng thông tin người nhận giả lập."
+            android:text="LƯU Ý: Vai trò, đơn hàng, truy xuất nguồn gốc và COD chỉ là mô phỏng. Tài khoản SQLite hoạt động cục bộ, không đồng bộ qua mạng. Hãy sử dụng thông tin người nhận giả lập."
             android:textColor="@color/eco_dark" android:textSize="13sp" />
 
         <Button android:id="@+id/startDemoButton"

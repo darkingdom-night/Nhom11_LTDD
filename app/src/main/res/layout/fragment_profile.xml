@@ -42,12 +42,12 @@
                 android:layout_height="wrap_content" android:layout_marginTop="6dp"
                 android:textColor="@color/eco_green" android:textSize="14sp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="4dp" android:text="Vai trò được chọn chỉ phục vụ demo offline, không xác thực người dùng."
+                android:layout_marginTop="4dp" android:text="Vai trò được xác định từ tài khoản đăng nhập."
                 android:textColor="@color/eco_muted" android:textSize="12sp" />
             <Button android:id="@+id/changeRoleButton" style="@style/EcoProfileShortcut"
-                android:text="⇄   Đổi người dùng / vai trò demo   ›" />
+                android:text="⇄   Đổi tài khoản   ›" />
             <Button android:id="@+id/logoutButton" style="@style/EcoProfileShortcut"
-                android:text="⇥   Kết thúc phiên demo" />
+                android:text="⇥   Đăng xuất" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginTop="14dp"
@@ -59,7 +59,7 @@
                 android:layout_marginTop="7dp" android:text="Tên người nhận"
                 android:textColor="@color/eco_muted" android:textSize="12sp" />
             <EditText android:id="@+id/nameInput" style="@style/EcoProfileInput"
-                android:hint="Họ và tên" android:inputType="textPersonName" />
+                android:hint="Họ và tên" android:inputType="textNoSuggestions" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="12dp" android:text="Số điện thoại"
                 android:textColor="@color/eco_muted" android:textSize="12sp" />
@@ -96,7 +96,7 @@
         </LinearLayout>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:padding="10dp"
-            android:text="Không có tài khoản thật hay đồng bộ đám mây. Đổi vai trò hoặc kết thúc phiên không xóa đơn hàng, giỏ hàng và dữ liệu khác đã lưu trên thiết bị."
+            android:text="Các tài khoản dùng chung dữ liệu trên thiết bị. Đăng xuất vẫn giữ đơn hàng và giỏ hàng."
             android:textColor="@color/eco_muted" android:textSize="12sp" />
     </LinearLayout>
 </ScrollView>

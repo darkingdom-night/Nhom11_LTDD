@@ -68,4 +68,27 @@ class EcoDatabaseTest {
             assertFalse(db.cancel(0))
         }
     }
+    @Test fun loginWithSeededUsers() {
+        open().use { db ->
+            val roles = mapOf("customer" to "customer", "admin" to "admin",
+                "warehouse" to "warehouse", "shipper" to "delivery", "supplier" to "supplier")
+            for ((user,role) in roles) {
+                assertEquals(role,db.authenticate(user,"Eco@123456".toCharArray())?.role?.id)
+                assertNull(db.authenticate(user,"wrong".toCharArray()))
+            }
+            assertNull(db.authenticate("unknown","Eco@123456".toCharArray()))
+        }
+    }
+
+    @Test fun upgradePreservesCart() {
+        open().use { db ->
+            db.saveCart(mapOf("CT01" to 2))
+            db.writableDatabase.execSQL("DROP TABLE users")
+            db.writableDatabase.version = 1
+        }
+        open().use { db ->
+            assertEquals(mapOf("CT01" to 2),db.cart())
+            assertEquals("admin",db.sessionFor("admin")?.role?.id)
+        }
+    }
 }

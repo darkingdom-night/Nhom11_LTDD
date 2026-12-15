@@ -1,6 +1,6 @@
 package com.example.ecogreen.model
 
-/** A selectable local demo persona. This is NOT authentication or authorization. */
+/** Role assigned to an offline SQLite account. */
 enum class DemoRole(val id: String, val displayName: String) {
     CUSTOMER("customer", "Khách hàng"),
     SUPPLIER("supplier", "Nhà cung cấp"),

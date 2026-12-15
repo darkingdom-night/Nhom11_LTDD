@@ -104,6 +104,11 @@ class MainActivity : AppCompatActivity() {
             when {
                 demoSession == null -> showDemoLogin()
                 current == "reviews" -> showReviews(chosen) // giao diện cũ được tạo bằng Kotlin
+                current == "admin" && demoSession?.role != DemoRole.ADMIN -> showRoleLanding()
+                current == "manage" && demoSession?.role != DemoRole.ADMIN -> showRoleLanding()
+                current == "supplier" && !DemoPolicy.canEditStock(demoSession?.role) -> showRoleLanding()
+                current == "warehouse" && demoSession?.role != DemoRole.WAREHOUSE -> showRoleLanding()
+                current == "delivery" && demoSession?.role != DemoRole.DELIVERY -> showRoleLanding()
                 restored != null -> {
                     if (current == "favorites" && catalogModel.onlyFavorites.value != true) {
                         catalogModel.showCatalog("", "Tất cả", true)
@@ -168,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         "warehouse" -> "Nhân viên kho"
         "delivery" -> "Giao hàng"
         "manage" -> "Quản lý đơn"
-        "login" -> "Chọn vai trò demo"
+        "login" -> "Đăng nhập"
         "guide" -> "Hướng dẫn demo"
         else -> "EcoGreen"
     }
@@ -264,31 +269,45 @@ class MainActivity : AppCompatActivity() {
         content.addView(card)
     }
 
-    // GIAI ĐOẠN 9: lưu phiên chọn vai trò demo, KHÔNG xác thực tài khoản thật.
     fun getDemoSession(): DemoSession? = demoSession
 
     private fun restoreDemoSession() {
-        val role = DemoRole.fromId(prefs.getString("demo_role", null))
-        val name = prefs.getString("demo_name", "")?.trim().orEmpty()
-        demoSession = if (role != null && name.isNotBlank()) DemoSession(name, role) else null
-    }
-
-    private fun saveDemoSession(session: DemoSession) {
-        demoSession = session
-        prefs.edit().putString("demo_name", session.displayName)
-            .putString("demo_role", session.role.id).apply()
+        val username = prefs.getString("authenticated_user_v2",null)
+        demoSession = username?.let { store.sessionFor(it) }
     }
 
     private fun showDemoLogin() {
         current = "login"
-        openFragment("Chọn vai trò demo", DemoLoginFragment(), "login")
+        openFragment("Đăng nhập", DemoLoginFragment(), "login")
     }
 
-    fun onDemoLogin(name: String, role: DemoRole) {
-        val safeName = name.trim()
-        if (safeName.length !in 2..60) { notice("Tên hiển thị cần 2–60 ký tự"); return }
-        saveDemoSession(DemoSession(safeName, role))
-        showRoleLanding()
+    fun onDemoLogin(username: String, password: CharArray, finished: (String?) -> Unit) {
+        if (current != "login") return
+        val context = applicationContext
+        kotlin.concurrent.thread(name = "EcoGreen-login") {
+            val result = runCatching {
+                EcoDatabase(context).use { it.authenticate(username,password) }
+            }
+            password.fill(' ')
+            runOnUiThread {
+                if (isDestroyed || isFinishing || current != "login") return@runOnUiThread
+                if (supportFragmentManager.isStateSaved) {
+                    finished("Vui lòng đăng nhập lại.")
+                    return@runOnUiThread
+                }
+                val session = result.getOrNull()
+                if (session == null) {
+                    finished(if (result.isFailure) "Không thể đọc tài khoản. Hãy thử lại."
+                        else "Sai tên đăng nhập hoặc mật khẩu.")
+                } else {
+                    demoSession = session
+                    prefs.edit().remove("demo_role").remove("demo_name")
+                        .putString("authenticated_user_v2",session.displayName).apply()
+                    finished(null)
+                    showRoleLanding()
+                }
+            }
+        }
     }
 
     private fun showRoleLanding() {
@@ -303,22 +322,30 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun changeDemoRole(role: DemoRole) {
-        val session = demoSession ?: run { showDemoLogin(); return }
-        saveDemoSession(session.copy(role = role))
-        showRoleLanding()
+        if (demoSession?.role == role) {
+            showRoleLanding()
+        } else if (role == DemoRole.SUPPLIER && demoSession?.role == DemoRole.ADMIN) {
+            supplierReturnTo = "admin"
+            showSupplier()
+        } else {
+            notice("Đăng nhập tài khoản " + role.displayName)
+            onProfileSwitchRole()
+        }
     }
 
-    fun onProfileSwitchRole() = showDemoLogin()
+    fun onProfileSwitchRole() {
+        prefs.edit().remove("authenticated_user_v2").remove("demo_name").remove("demo_role").apply()
+        demoSession = null
+        showDemoLogin()
+    }
 
     fun onProfileLogout() {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Kết thúc phiên demo?")
-            .setMessage("Tên và vai trò demo sẽ được đăng xuất. Giỏ hàng, đơn hàng và tồn kho vẫn được giữ trên máy này.")
+            .setTitle("Đăng xuất?")
+            .setMessage("Giỏ hàng, đơn hàng và tồn kho vẫn được giữ trên máy này.")
             .setNegativeButton("Ở lại", null)
             .setPositiveButton("Đăng xuất") { _, _ ->
-                prefs.edit().remove("demo_name").remove("demo_role").apply()
-                demoSession = null
-                showDemoLogin()
+                onProfileSwitchRole()
             }
             .setCancelable(false)
             .show()
@@ -326,8 +353,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun requireCustomer(): Boolean {
         if (DemoPolicy.canCheckout(demoSession?.role)) return true
-        notice("Chọn vai trò Khách hàng để đặt hàng demo")
-        showDemoLogin()
+        notice("Đăng nhập tài khoản Khách hàng để đặt hàng demo")
+        onProfileSwitchRole()
         return false
     }
 
@@ -504,7 +531,7 @@ class MainActivity : AppCompatActivity() {
     fun onGuideBack() = showProfile()
     fun onProfileManageOrders() {
         if (DemoPolicy.canManageAllOrders(demoSession?.role)) showManageOrders()
-        else notice("Chọn vai trò Quản trị viên để quản lý đơn demo")
+        else notice("Đăng nhập tài khoản Quản trị viên để quản lý đơn demo")
     }
 
     fun onProfileSave(name: String, phone: String, address: String): Boolean {
@@ -523,7 +550,7 @@ class MainActivity : AppCompatActivity() {
 
     fun onOrderCancel(index: Int) {
         if (!DemoPolicy.canCheckout(demoSession?.role)) {
-            notice("Chọn vai trò Khách hàng để hủy đơn demo")
+            notice("Đăng nhập tài khoản Khách hàng để hủy đơn demo")
             return
         }
         try {
@@ -542,7 +569,7 @@ class MainActivity : AppCompatActivity() {
 
     fun onOrderReorder(index: Int) {
         if (!DemoPolicy.canCheckout(demoSession?.role)) {
-            notice("Chọn vai trò Khách hàng để mua lại")
+            notice("Đăng nhập tài khoản Khách hàng để mua lại")
             return
         }
         val order = getLocalOrder(index) ?: return
@@ -630,7 +657,7 @@ class MainActivity : AppCompatActivity() {
 
     fun onSupplierSaveStock(id: String, quantity: Int): Boolean {
         if (!DemoPolicy.canEditStock(demoSession?.role)) {
-            notice("Chọn vai trò Nhà cung cấp để cập nhật tồn kho demo")
+            notice("Đăng nhập tài khoản Nhà cung cấp để cập nhật tồn kho demo")
             return false
         }
         if (product(id) == null || quantity !in 0..1_000_000) {
@@ -643,6 +670,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAdmin() {
+        if (demoSession?.role != DemoRole.ADMIN) { showProfile(); return }
         current = "admin"
         openFragment("Quản trị viên", AdminDashboardFragment(), "admin")
     }
